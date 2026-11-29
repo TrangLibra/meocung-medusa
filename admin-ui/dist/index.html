@@ -5843,6 +5843,42 @@
                       ))}
                     </div>
 
+                    <div>
+                      <label className="block font-bold text-slate-300 uppercase mb-1">🎬 Video sản phẩm (Link MP4 / YouTube hoặc chọn từ máy)</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="url"
+                          value={productForm.video_url || ''}
+                          onChange={(e) => setProductForm({ ...productForm, video_url: e.target.value })}
+                          placeholder="Dán link video MP4 / YouTube hoặc chọn file video nhỏ..."
+                          className="flex-1 bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100 outline-none focus:border-orange-500"
+                        />
+                        <label className="cursor-pointer shrink-0 px-3 py-2 bg-[#27272a] hover:bg-[#323238] border border-[#3f3f46] rounded-lg font-bold text-slate-200 text-[11px]">
+                          🎬 Chọn video
+                          <input
+                            type="file"
+                            accept="video/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files && e.target.files[0];
+                              if (!file) return;
+                              if (file.size > 4 * 1024 * 1024) {
+                                alert('Video quá lớn (>4MB). Vui lòng dùng link MP4/YouTube hoặc video ngắn dưới 4MB.');
+                                return;
+                              }
+                              const r = new FileReader();
+                              r.onload = () => setProductForm((prev) => ({ ...prev, video_url: String(r.result || '') }));
+                              r.readAsDataURL(file);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                      </div>
+                      {productForm.video_url && !/youtube\.com|youtu\.be/i.test(productForm.video_url) && (
+                        <video src={productForm.video_url} controls className="mt-2 w-full max-h-40 rounded-xl border border-[#27272a] bg-black" />
+                      )}
+                    </div>
+
                     <div className="bg-[#121214] p-3 rounded-xl border border-[#27272a] space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <label className="font-bold text-slate-200 uppercase text-[11px]">🖼️ Hình ảnh sản phẩm (Hỗ trợ nhiều ảnh)</label>
@@ -6610,6 +6646,7 @@
         const [isResizing, setIsResizing] = useState(false);
         const [input, setInput] = useState('');
         const [attachedImage, setAttachedImage] = useState('');
+        const [attachedVideo, setAttachedVideo] = useState('');
         const [lastSentImage, setLastSentImage] = useState('');
         const [excelFileName, setExcelFileName] = useState('');
         const [excelRows, setExcelRows] = useState([]);
@@ -6708,8 +6745,23 @@
           const files = Array.from(e.target.files || []);
           if (!files.length) return;
           const excelFile = files.find((f) => /\.(xlsx|xls|csv)$/i.test(f.name));
+          const videoFile = files.find((f) => f.type.startsWith('video/'));
           const imgFiles = files.filter((f) => f.type.startsWith('image/') && !/\.svg$/i.test(f.name));
-          const docFiles = files.filter((f) => !/\.(xlsx|xls|csv)$/i.test(f.name) && (!f.type.startsWith('image/') || /\.svg$/i.test(f.name)));
+          const docFiles = files.filter((f) => !/\.(xlsx|xls|csv)$/i.test(f.name) && !f.type.startsWith('video/') && (!f.type.startsWith('image/') || /\.svg$/i.test(f.name)));
+
+          if (videoFile) {
+            if (videoFile.size > 4 * 1024 * 1024) {
+              alert('Video lớn hơn 4MB — hãy dán link video (MP4/YouTube) trực tiếp vào tin nhắn cho AI nhé!');
+            } else {
+              const vUrl = await new Promise((resolve) => {
+                const r = new FileReader();
+                r.onload = () => resolve(String(r.result || ''));
+                r.onerror = () => resolve('');
+                r.readAsDataURL(videoFile);
+              });
+              if (vUrl) setAttachedVideo(vUrl);
+            }
+          }
 
           if (docFiles.length > 0) {
             const parsedDocs = [];
@@ -6808,6 +6860,7 @@
           if (!msg || loading) return;
           const filesToSend = attachedFiles;
           const imgToSend = attachedImage || (/(ảnh|hình).*(trước|vừa gửi|ở trên)/i.test(msg) ? lastSentImage : '');
+          const videoToSend = attachedVideo;
           if (attachedImage) setLastSentImage(attachedImage);
           const enrichedExcelRows = excelRows.map((row) => {
             const copy = { ...row };
@@ -6840,6 +6893,7 @@
           ]);
           setInput('');
           setAttachedImage('');
+          setAttachedVideo('');
           setAttachedFiles([]);
           setExcelFileName('');
           setExcelRows([]);
@@ -6857,6 +6911,7 @@
                 body: JSON.stringify({
                   message: msg,
                   image: imgToSend || undefined,
+                  video: videoToSend || undefined,
                   excelRows: enrichedExcelRows.length ? enrichedExcelRows : undefined,
                   files: filesToSend.length ? filesToSend : undefined,
                 }),
