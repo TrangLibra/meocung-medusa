@@ -769,8 +769,8 @@
         };
 
         useEffect(() => {
-          if (adminUser && adminUser.role === 'admin') fetchVendors();
-        }, [adminUser]);
+          if (adminUser && (adminUser.role === 'admin' || activeTab === 'vendors')) fetchVendors();
+        }, [adminUser, activeTab]);
 
         const handleCreateVendor = async (e) => {
           e.preventDefault();
@@ -2978,12 +2978,20 @@
                   )}
 
                   {activeTab === 'vendors' && (
-                    <button
-                      onClick={() => { setVendorForm({ name: '', owner_email: '', password: '', phone: '', address: '', commission_rate: 5, description: '' }); setIsVendorModalOpen(true); }}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg shadow-sm"
-                    >
-                      <span>➕</span> Thêm Gian Hàng (Seller)
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => fetchVendors()}
+                        className="px-3 py-1.5 text-xs font-bold bg-[#27272a] hover:bg-[#323238] text-slate-200 rounded-lg border border-[#3f3f46]"
+                      >
+                        🔄 Tải lại
+                      </button>
+                      <button
+                        onClick={() => { setVendorForm({ name: '', owner_email: '', password: '', phone: '', address: '', commission_rate: 5, description: '' }); setIsVendorModalOpen(true); }}
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg shadow-sm"
+                      >
+                        <span>➕</span> Thêm Gian Hàng (Seller)
+                      </button>
+                    </div>
                   )}
 
                   {activeTab === 'collections' && (
