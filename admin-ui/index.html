@@ -380,6 +380,7 @@
           const params = new URLSearchParams();
           if (qVal.trim()) params.set('q', qVal.trim());
           if (stVal !== 'all') params.set('status', stVal);
+          if (currentVendorId) params.set('vendor_id', currentVendorId);
           const qs = params.toString() ? `?${params.toString()}` : '';
 
           const candidates = window.location.hostname === 'localhost'
@@ -735,6 +736,113 @@
           }
         }, [adminUser]);
 
+        const isVendorAdmin = adminUser?.role === 'vendor_admin' && Boolean(adminUser?.vendor?.id);
+        const currentVendorId = isVendorAdmin ? adminUser.vendor.id : null;
+        const [vendorsList, setVendorsList] = useState([]);
+        const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
+        const [vendorForm, setVendorForm] = useState({ name: '', owner_email: '', password: '', phone: '', address: '', commission_rate: 5, description: '' });
+        const [myShopForm, setMyShopForm] = useState({ name: '', logo: '', banner: '', phone: '', address: '', description: '' });
+
+        useEffect(() => {
+          if (adminUser?.vendor) {
+            setMyShopForm({
+              name: adminUser.vendor.name || '',
+              logo: adminUser.vendor.logo || '',
+              banner: adminUser.vendor.banner || '',
+              phone: adminUser.vendor.phone || '',
+              address: adminUser.vendor.address || '',
+              description: adminUser.vendor.description || '',
+            });
+          }
+        }, [adminUser]);
+
+        const fetchVendors = async () => {
+          for (const url of getCmsApiCandidates('/api/marketplace/vendors')) {
+            try {
+              const res = await fetch(url);
+              if (res.ok) {
+                const data = await res.json();
+                if (data && Array.isArray(data.vendors)) { setVendorsList(data.vendors); return; }
+              }
+            } catch (_) {}
+          }
+        };
+
+        useEffect(() => {
+          if (adminUser && (adminUser.role === 'admin' || activeTab === 'vendors')) fetchVendors();
+        }, [adminUser, activeTab]);
+
+        const handleCreateVendor = async (e) => {
+          e.preventDefault();
+          for (const url of getCmsApiCandidates('/api/marketplace/vendors')) {
+            try {
+              const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...vendorForm, auto_approve: true }),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (res.ok && data.vendor) {
+                setVendorsList((prev) => [data.vendor, ...prev]);
+                setIsVendorModalOpen(false);
+                setVendorForm({ name: '', owner_email: '', password: '', phone: '', address: '', commission_rate: 5, description: '' });
+                return;
+              }
+              if (data.error) return alert(data.error);
+            } catch (_) {}
+          }
+        };
+
+        const handleUpdateVendor = async (vendorId, patch) => {
+          const prevList = vendorsList;
+          setVendorsList((prev) => prev.map((v) => v.id === vendorId ? { ...v, ...patch } : v));
+          for (const url of getCmsApiCandidates('/api/marketplace/vendors')) {
+            try {
+              const res = await fetch(url, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: vendorId, ...patch }),
+              });
+              if (res.ok) return;
+            } catch (_) {}
+          }
+          setVendorsList(prevList);
+        };
+
+        const handleDeleteVendor = async (vendorId) => {
+          if (!(await window.catConfirm('Xóa (soft delete) gian hàng này?'))) return;
+          const prevList = vendorsList;
+          setVendorsList((prev) => prev.filter((v) => v.id !== vendorId));
+          for (const url of getCmsApiCandidates(`/api/marketplace/vendors?id=${vendorId}`)) {
+            try {
+              const res = await fetch(url, { method: 'DELETE' });
+              if (res.ok) return;
+            } catch (_) {}
+          }
+          setVendorsList(prevList);
+        };
+
+        const handleSaveMyShop = async (e) => {
+          e.preventDefault();
+          if (!currentVendorId) return;
+          for (const url of getCmsApiCandidates('/api/marketplace/vendors')) {
+            try {
+              const res = await fetch(url, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentVendorId, ...myShopForm }),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (res.ok && data.vendor) {
+                const updatedUser = { ...adminUser, vendor: data.vendor };
+                localStorage.setItem('meocung_admin_user', JSON.stringify(updatedUser));
+                setAdminUser(updatedUser);
+                return alert('Đã cập nhật hồ sơ Gian hàng thành công!');
+              }
+            } catch (_) {}
+          }
+        };
+
         const TAB_PERMISSION_MAP = {
           overview: 'overview',
           products: 'products',
@@ -749,6 +857,7 @@
           customers: 'customers',
           staff: 'staff',
           roles: 'staff',
+          vendors: 'staff',
           posts: 'posts',
           banners: 'posts',
           coupons: 'posts',
@@ -760,6 +869,7 @@
           page_news: 'theme',
           settings: 'settings',
           profile: 'profile',
+          my_shop: 'profile',
         };
 
         const canPerm = (mod, action = 'view') => {
@@ -918,6 +1028,7 @@
           const params = new URLSearchParams();
           if (qVal.trim()) params.set('q', qVal.trim());
           if (stVal !== 'all') params.set('status', stVal);
+          if (currentVendorId) params.set('vendor_id', currentVendorId);
           const qs = params.toString() ? `?${params.toString()}` : '';
 
           const candidates = window.location.hostname === 'localhost'
@@ -1226,6 +1337,10 @@
                   setSiteSettings((prev) => ({ ...prev, pages_config: { ...prev.pages_config, home: { ...prev.pages_config?.home, hero_image: data.url } } }));
                 } else if (target === 'avatar') {
                   setProfileForm((prev) => ({ ...prev, avatar_url: data.url }));
+                } else if (target === 'vendor_logo') {
+                  setMyShopForm((prev) => ({ ...prev, logo: data.url }));
+                } else if (target === 'vendor_banner') {
+                  setMyShopForm((prev) => ({ ...prev, banner: data.url }));
                 }
                 setUploadingTarget(null);
                 return;
@@ -1937,7 +2052,8 @@
             weight: '1kg',
             actual_weight: '',
             inventory: 100,
-            vendor: 'Mèo Cưng Official',
+            vendor: isVendorAdmin ? (adminUser?.vendor?.name || 'Mèo Cưng Official') : 'Mèo Cưng Official',
+            vendor_id: currentVendorId || 'vendor_meocung_official',
             image: '',
             images: [],
             sizes: [],
@@ -2196,9 +2312,12 @@
           alert(isEdit ? 'Đã cập nhật bài viết thành công!' : 'Đã thêm bài viết mới thành công vào cơ sở dữ liệu!');
         };
 
-        const filteredProducts = products.filter(p =>
-          (p.name || '').toLowerCase().includes(searchQuery.toLowerCase())
-        );
+        const filteredProducts = products.filter(p => {
+          const matchSearch = (p.name || '').toLowerCase().includes(searchQuery.toLowerCase());
+          if (!matchSearch) return false;
+          if (!currentVendorId) return true;
+          return p.vendor_id === currentVendorId || (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase());
+        });
 
         const filteredPosts = posts.filter(p =>
           (p.title || '').toLowerCase().includes(postSearch.toLowerCase())
@@ -2516,6 +2635,25 @@
                       </button>
 
                       {/* Mục Lớn: Quản Lý Tài Khoản & Phân Quyền */}
+                      {canViewTab('vendors') && (
+                      <button
+                        onClick={() => safeSetActiveTab('vendors')}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
+                          activeTab === 'vendors'
+                            ? 'bg-[#27272a] text-orange-400 font-bold border border-orange-500/30'
+                            : 'text-slate-400 hover:bg-[#202024] hover:text-slate-200'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span>🏬</span>
+                          <span>Quản Lý Sàn (Sellers)</span>
+                        </span>
+                        <span className="text-[10px] bg-[#27272a] text-orange-400 font-bold px-1.5 py-0.2 rounded-full">
+                          {vendorsList.length}
+                        </span>
+                      </button>
+                      )}
+
                       {['customers', 'staff', 'roles'].some(canViewTab) && (
                       <div>
                         <button
@@ -2678,6 +2816,19 @@
                     <div className="px-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       <span>⚙️ HỆ THỐNG</span>
                     </div>
+                    {isVendorAdmin && (
+                    <button
+                      onClick={() => safeSetActiveTab('my_shop')}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+                        activeTab === 'my_shop'
+                          ? 'bg-[#27272a] text-orange-400 font-bold border border-orange-500/30'
+                          : 'text-slate-400 hover:bg-[#202024] hover:text-slate-200'
+                      }`}
+                    >
+                      <span>🏬</span>
+                      <span>Hồ Sơ Gian Hàng</span>
+                    </button>
+                    )}
                     <button
                       onClick={() => safeSetActiveTab('profile')}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
@@ -2754,6 +2905,8 @@
                     {activeTab === 'price_lists' && 'Medusa Pricing: Bảng Giá Niêm Yết & Khuyến Mãi'}
                     {activeTab === 'staff' && 'Hệ Thống: Quản Lý Nhân Viên Quản Trị'}
                     {activeTab === 'roles' && 'Hệ Thống: Phân Quyền Vai Trò Chi Tiết (RBAC)'}
+                    {activeTab === 'vendors' && 'Medusa Marketplace: Quản Lý Gian Hàng & Seller Trên Sàn'}
+                    {activeTab === 'my_shop' && `Kênh Người Bán: Hồ Sơ Gian Hàng (${adminUser?.vendor?.name || ''})`}
                     {activeTab === 'settings' && 'Hệ Thống: Cài Đặt Cửa Hàng, Thanh Toán & Bảo Mật'}
                     {activeTab === 'profile' && 'Hệ Thống: Tài Khoản Cá Nhân & Quyền Hạn Của Tôi'}
                     {activeTab === 'products' && 'Medusa Commerce: Quản Lý Sản Phẩm Hạt, Pate & Tồn Kho'}
@@ -2815,13 +2968,30 @@
                     </button>
                   )}
 
-                  {activeTab === 'roles' && (
+                  {activeTab === 'roles' && canPerm('staff', 'create') && (
                     <button
                       onClick={() => { setRoleForm({ name: '', code: '', description: '' }); setIsRoleModalOpen(true); }}
                       className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg shadow-sm"
                     >
                       <span>➕</span> Tạo Vai Trò Mới
                     </button>
+                  )}
+
+                  {activeTab === 'vendors' && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => fetchVendors()}
+                        className="px-3 py-1.5 text-xs font-bold bg-[#27272a] hover:bg-[#323238] text-slate-200 rounded-lg border border-[#3f3f46]"
+                      >
+                        🔄 Tải lại
+                      </button>
+                      <button
+                        onClick={() => { setVendorForm({ name: '', owner_email: '', password: '', phone: '', address: '', commission_rate: 5, description: '' }); setIsVendorModalOpen(true); }}
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg shadow-sm"
+                      >
+                        <span>➕</span> Thêm Gian Hàng (Seller)
+                      </button>
+                    </div>
                   )}
 
                   {activeTab === 'collections' && (
@@ -4361,6 +4531,157 @@
                   </div>
                 )}
 
+                {/* TAB QUẢN LÝ SÀN MARKETPLACE (VENDORS / SELLERS) */}
+                {activeTab === 'vendors' && (
+                  <div className="space-y-5 max-w-6xl mx-auto text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                      <div className="bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
+                        <div className="text-slate-400">Tổng gian hàng</div>
+                        <div className="text-2xl font-black text-slate-100 mt-1">{vendorsList.length}</div>
+                      </div>
+                      <div className="bg-[#18181b] p-4 rounded-xl border border-amber-800/40">
+                        <div className="text-amber-400">Chờ duyệt</div>
+                        <div className="text-2xl font-black text-amber-300 mt-1">{vendorsList.filter((v) => v.status === 'pending').length}</div>
+                      </div>
+                      <div className="bg-[#18181b] p-4 rounded-xl border border-emerald-800/40">
+                        <div className="text-emerald-400">Đang hoạt động</div>
+                        <div className="text-2xl font-black text-emerald-300 mt-1">{vendorsList.filter((v) => v.status === 'approved').length}</div>
+                      </div>
+                      <div className="bg-[#18181b] p-4 rounded-xl border border-orange-800/40">
+                        <div className="text-orange-400">Tổng doanh thu sàn</div>
+                        <div className="text-xl font-black text-orange-300 mt-1">
+                          {vendorsList.reduce((s, v) => s + Number(v.total_revenue || 0), 0).toLocaleString('vi-VN')} ₫
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#18181b] rounded-xl border border-[#27272a] overflow-hidden">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-[#27272a] bg-[#141416] text-[11px] font-bold text-slate-400 uppercase">
+                            <th className="py-3 px-4">Gian Hàng & Link Shop</th>
+                            <th className="py-3 px-4">Chủ Shop (Email / SĐT)</th>
+                            <th className="py-3 px-4">Sản phẩm / Doanh thu</th>
+                            <th className="py-3 px-4">Hoa hồng (%)</th>
+                            <th className="py-3 px-4">Trạng thái</th>
+                            <th className="py-3 px-4 text-right">Thao tác</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#27272a]">
+                          {vendorsList.map((v) => (
+                            <tr key={v.id} className="hover:bg-[#202024]/50">
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-2.5">
+                                  <img src={v.logo || 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=120'} alt="" className="w-9 h-9 rounded-lg object-cover border border-[#3f3f46]" />
+                                  <div>
+                                    <div className="font-bold text-slate-100">{v.name}</div>
+                                    <a href={`${STOREFRONT_URL}/shop/${v.handle}`} target="_blank" rel="noreferrer" className="text-[10px] font-mono text-indigo-400 hover:underline">/shop/{v.handle}</a>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="text-slate-200 font-mono">{v.owner_email || v.email}</div>
+                                <div className="text-[10px] text-slate-400">{v.phone || '—'}</div>
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="font-bold text-slate-200">{v.product_count || 0} SP</div>
+                                <div className="text-[11px] text-orange-400 font-bold">{Number(v.total_revenue || 0).toLocaleString('vi-VN')} ₫</div>
+                              </td>
+                              <td className="py-3 px-4">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="50"
+                                  defaultValue={Number(v.commission_rate ?? 5)}
+                                  onBlur={(e) => handleUpdateVendor(v.id, { commission_rate: Number(e.target.value) })}
+                                  className="w-16 bg-[#121214] border border-[#3f3f46] px-2 py-1 rounded text-center text-slate-100 font-bold"
+                                />
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                  v.status === 'approved' ? 'bg-emerald-950 text-emerald-400 border-emerald-800/50'
+                                  : v.status === 'pending' ? 'bg-amber-950 text-amber-400 border-amber-800/50'
+                                  : 'bg-rose-950 text-rose-400 border-rose-800/50'
+                                }`}>
+                                  {v.status === 'approved' ? 'Đang bán' : v.status === 'pending' ? 'Chờ duyệt' : 'Tạm khóa'}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-right space-x-1.5">
+                                {v.status !== 'approved' && (
+                                  <button onClick={() => handleUpdateVendor(v.id, { status: 'approved' })} className="px-2.5 py-1 font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded">✅ Duyệt</button>
+                                )}
+                                {v.status === 'approved' && v.id !== 'vendor_meocung_official' && (
+                                  <button onClick={() => handleUpdateVendor(v.id, { status: 'suspended' })} className="px-2.5 py-1 font-bold bg-amber-950/70 text-amber-300 border border-amber-700/50 rounded">🔒 Khóa</button>
+                                )}
+                                {v.id !== 'vendor_meocung_official' && (
+                                  <button onClick={() => handleDeleteVendor(v.id)} className="px-2.5 py-1 font-bold bg-rose-950/60 text-rose-400 border border-rose-800/40 rounded">Xóa</button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB HỒ SƠ GIAN HÀNG (DÀNH CHO SELLER PORTAL) */}
+                {activeTab === 'my_shop' && isVendorAdmin && (
+                  <form onSubmit={handleSaveMyShop} className="space-y-5 max-w-4xl mx-auto text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
+                      <div>
+                        <h3 className="font-bold text-slate-100 text-sm">🏬 Hồ Sơ Gian Hàng: {adminUser?.vendor?.name}</h3>
+                        <p className="text-slate-400">
+                          Link gian hàng: <a href={`${STOREFRONT_URL}/shop/${adminUser?.vendor?.handle}`} target="_blank" rel="noreferrer" className="text-indigo-400 underline font-mono">/shop/{adminUser?.vendor?.handle}</a> • Phí sàn: <strong className="text-orange-400">{adminUser?.vendor?.commission_rate || 5}%</strong>
+                        </p>
+                      </div>
+                      <button type="submit" className="px-4 py-2 font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg">💾 Lưu Gian Hàng</button>
+                    </div>
+                    <div className="bg-[#18181b] p-5 rounded-xl border border-[#27272a] space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Tên Gian Hàng *</label>
+                          <input type="text" required value={myShopForm.name} onChange={(e) => setMyShopForm({ ...myShopForm, name: e.target.value })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Số điện thoại Shop</label>
+                          <input type="text" value={myShopForm.phone} onChange={(e) => setMyShopForm({ ...myShopForm, phone: e.target.value })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block font-bold text-slate-300 mb-1">Địa chỉ kho lấy hàng</label>
+                        <input type="text" value={myShopForm.address} onChange={(e) => setMyShopForm({ ...myShopForm, address: e.target.value })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Logo Shop (Vercel Blob)</label>
+                          <div className="flex gap-2">
+                            <input type="url" value={myShopForm.logo} onChange={(e) => setMyShopForm({ ...myShopForm, logo: e.target.value })} className="flex-1 bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                            <label className="cursor-pointer px-3 py-2 bg-[#27272a] border border-[#3f3f46] rounded-lg font-bold text-slate-200">
+                              📁 Chọn ảnh
+                              <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadImage(f, 'vendor_logo'); e.target.value = ''; }} />
+                            </label>
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Ảnh Bìa Gian Hàng (Vercel Blob)</label>
+                          <div className="flex gap-2">
+                            <input type="url" value={myShopForm.banner} onChange={(e) => setMyShopForm({ ...myShopForm, banner: e.target.value })} className="flex-1 bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                            <label className="cursor-pointer px-3 py-2 bg-[#27272a] border border-[#3f3f46] rounded-lg font-bold text-slate-200">
+                              📁 Chọn ảnh
+                              <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadImage(f, 'vendor_banner'); e.target.value = ''; }} />
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block font-bold text-slate-300 mb-1">Giới thiệu gian hàng</label>
+                        <textarea rows={3} value={myShopForm.description} onChange={(e) => setMyShopForm({ ...myShopForm, description: e.target.value })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                      </div>
+                    </div>
+                  </form>
+                )}
+
                 {/* TAB TÀI KHOẢN CÁ NHÂN (PROFILE) */}
                 {activeTab === 'profile' && (
                   <div className="space-y-6 max-w-4xl mx-auto text-xs">
@@ -5695,6 +6016,27 @@
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
+                        <label className="block font-bold text-slate-300 uppercase mb-1">Gian hàng (Seller)</label>
+                        {isVendorAdmin ? (
+                          <input type="text" disabled value={adminUser?.vendor?.name || ''} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-orange-400 font-bold opacity-80" />
+                        ) : (
+                          <select
+                            value={productForm.vendor_id || 'vendor_meocung_official'}
+                            onChange={(e) => {
+                              const v = vendorsList.find((x) => x.id === e.target.value);
+                              setProductForm({ ...productForm, vendor_id: e.target.value, vendor: v ? v.name : productForm.vendor });
+                            }}
+                            className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100 outline-none focus:border-orange-500"
+                          >
+                            {vendorsList.length === 0 ? (
+                              <option value="vendor_meocung_official">Mèo Cưng Official Mall</option>
+                            ) : vendorsList.map((v) => (
+                              <option key={v.id} value={v.id}>{v.name}</option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+                      <div>
                         <label className="block font-bold text-slate-300 uppercase mb-1">Khối lượng thực</label>
                         <input
                           type="text"
@@ -6191,6 +6533,52 @@
                     <div className="pt-3 flex justify-end gap-2 border-t border-[#27272a]">
                       <button type="button" onClick={() => setIsColModalOpen(false)} className="px-3.5 py-2 font-bold text-slate-400 bg-[#27272a] rounded-lg">Hủy</button>
                       <button type="submit" className="px-4 py-2 font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg">Lưu Bộ Sưu Tập</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* MODAL THÊM GIAN HÀNG (MARKETPLACE VENDOR / SELLER) */}
+            {isVendorModalOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+                <div className="bg-[#18181b] rounded-2xl max-w-lg w-full shadow-2xl border border-[#27272a] overflow-hidden">
+                  <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
+                    <h3 className="font-bold text-sm text-slate-100">🏬 Tạo Gian Hàng & Tài Khoản Seller Mới</h3>
+                    <button onClick={() => setIsVendorModalOpen(false)} className="text-slate-400 hover:text-white font-bold">✕</button>
+                  </div>
+                  <form onSubmit={handleCreateVendor} className="p-5 space-y-3.5 text-xs">
+                    <div>
+                      <label className="block font-bold text-slate-300 mb-1">Tên Gian Hàng (Shop) *</label>
+                      <input type="text" required value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} placeholder="VD: PetHouse Quận 1" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-bold text-slate-300 mb-1">Email đăng nhập Seller *</label>
+                        <input type="email" required value={vendorForm.owner_email} onChange={(e) => setVendorForm({ ...vendorForm, owner_email: e.target.value })} placeholder="shop@gmail.com" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-slate-300 mb-1">Mật khẩu Seller Portal *</label>
+                        <input type="password" required minLength={6} value={vendorForm.password} onChange={(e) => setVendorForm({ ...vendorForm, password: e.target.value })} placeholder="Tối thiểu 6 ký tự" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-bold text-slate-300 mb-1">Số điện thoại</label>
+                        <input type="text" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-slate-300 mb-1">Phí hoa hồng sàn (%)</label>
+                        <input type="number" min="0" max="50" value={vendorForm.commission_rate} onChange={(e) => setVendorForm({ ...vendorForm, commission_rate: Number(e.target.value) })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-orange-400 font-bold" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-300 mb-1">Địa chỉ kho lấy hàng</label>
+                      <input type="text" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                    </div>
+                    <div className="pt-3 flex justify-end gap-2 border-t border-[#27272a]">
+                      <button type="button" onClick={() => setIsVendorModalOpen(false)} className="px-3.5 py-2 font-bold text-slate-400 bg-[#27272a] rounded-lg">Hủy</button>
+                      <button type="submit" className="px-4 py-2 font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg">✅ Tạo & Kích Hoạt Shop</button>
                     </div>
                   </form>
                 </div>
