@@ -690,6 +690,38 @@
         const [loginLoading, setLoginLoading] = useState(false);
         const [loginError, setLoginError] = useState('');
 
+        useEffect(() => {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const ssoToken = params.get('sso');
+            if (!ssoToken) return;
+            window.history.replaceState({}, '', window.location.pathname);
+            (async () => {
+              setLoginLoading(true);
+              setLoginError('');
+              for (const url of getCmsApiCandidates('/api/admin/auth')) {
+                try {
+                  const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sso_token: ssoToken }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (res.ok && data.user) {
+                    localStorage.setItem('meocung_admin_user', JSON.stringify(data.user));
+                    setAdminUser(data.user);
+                    setLoginLoading(false);
+                    return;
+                  }
+                  if (data.error) setLoginError(data.error);
+                  if (res.status === 401 || res.status === 403) break;
+                } catch (_) {}
+              }
+              setLoginLoading(false);
+            })();
+          } catch (_) {}
+        }, []);
+
         const [sysSettings, setSysSettings] = useState({
           store_name: 'Mèo Cưng Pet Shop',
           support_email: 'hotro@meocung.vn',
