@@ -2204,7 +2204,7 @@
               id: newId,
               ...productForm,
               categoryName: catNames[productForm.category],
-              status: 'published'
+              status: currentVendorId ? 'pending' : 'published'
             };
             setProducts(prev => [payload, ...prev]);
           }
@@ -2327,6 +2327,39 @@
           alert(isEdit ? 'Đã cập nhật bài viết thành công!' : 'Đã thêm bài viết mới thành công vào cơ sở dữ liệu!');
         };
 
+        const handleApproveProductStatus = async (prod, nextStatus) => {
+          const prev = products;
+          setProducts((list) => list.map((item) => (item.id === prod.id ? { ...item, status: nextStatus } : item)));
+          try {
+            const apiBase = window.location.hostname === 'localhost'
+              ? 'http://localhost:3000'
+              : 'https://meocung-ecommerce-atoan.vercel.app';
+            const res = await fetch(`${apiBase}/api/admin/products`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id: prod.id,
+                name: prod.name,
+                sku: prod.sku || '',
+                category: prod.category || 'thuc-an-hat',
+                category_name: prod.categoryName || '',
+                price: Number(prod.price) || 0,
+                weight: prod.weight || '',
+                actual_weight: prod.actual_weight || '',
+                inventory: Number(prod.inventory) || 0,
+                vendor: prod.vendor || '',
+                vendor_id: prod.vendor_id || '',
+                image: prod.image || '',
+                description: prod.description || '',
+                status: nextStatus,
+              }),
+            });
+            if (!res.ok) setProducts(prev);
+          } catch {
+            setProducts(prev);
+          }
+        };
+
         const filteredProducts = products.filter(p => {
           const q = searchQuery.toLowerCase();
           const matchSearch = (p.name || '').toLowerCase().includes(q) || (p.vendor || '').toLowerCase().includes(q);
@@ -2336,7 +2369,11 @@
             return Boolean(p.vendor_id && p.vendor_id !== 'vendor_meocung_official');
           }
           return p.vendor_id === currentVendorId || (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase());
+        }).sort((a, b) => {
+          const score = (s) => (s === 'pending' ? 0 : s === 'rejected' ? 2 : 1);
+          return score(a.status) - score(b.status);
         });
+        const pendingProductsCount = products.filter((p) => p.vendor_id && p.vendor_id !== 'vendor_meocung_official' && p.status === 'pending').length;
 
         const shopReviewsList = currentVendorId
           ? reviewsList.filter((rev) =>
@@ -2564,8 +2601,30 @@
                         <span>Tổng Quan & Doanh Thu</span>
                       </button>
 
-                      {/* Mục Lớn: Quản Lý Sản Phẩm (Xổ ra các mục nhỏ liên kết logic) */}
-                      {['products', 'inventory', 'categories', 'collections', 'price_lists', 'reviews'].some(canViewTab) && (
+                      {/* Admin: chỉ hiện nút Duyệt Sản Phẩm (không có Quản Lý Sản Phẩm / Tồn Kho / Đơn Hàng / Khu Vực Giao Hàng của Seller) */}
+                      {!currentVendorId && (
+                        <button
+                          onClick={() => safeSetActiveTab('products')}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
+                            activeTab === 'products'
+                              ? 'bg-[#27272a] text-orange-400 font-bold border border-orange-500/30'
+                              : 'text-slate-300 hover:bg-[#202024] hover:text-slate-100'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <span>✅</span>
+                            <span>Duyệt Sản Phẩm</span>
+                          </span>
+                          {pendingProductsCount > 0 && (
+                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                              {pendingProductsCount}
+                            </span>
+                          )}
+                        </button>
+                      )}
+
+                      {/* Seller: Quản Lý Sản Phẩm */}
+                      {currentVendorId && ['products', 'inventory', 'categories', 'reviews'].some(canViewTab) && (
                       <div>
                         <button
                           type="button"
@@ -2589,8 +2648,6 @@
                               { id: 'products', icon: '🛍️', label: currentVendorId ? 'Danh Sách Sản Phẩm' : 'Kiểm Duyệt Sản Phẩm' },
                               ...(currentVendorId ? [{ id: 'inventory', icon: '📥', label: 'Quản Lý Tồn Kho' }] : []),
                               { id: 'categories', icon: '🗂️', label: 'Danh Mục Sản Phẩm' },
-                              ...(currentVendorId ? [{ id: 'collections', icon: '✨', label: 'Bộ Sưu Tập' }] : []),
-                              ...(currentVendorId ? [{ id: 'price_lists', icon: '💰', label: 'Bảng Giá & Khuyến Mãi' }] : []),
                               ...(currentVendorId ? [{ id: 'reviews', icon: '⭐', label: 'Đánh Giá Sản Phẩm', unreadBadge: unseenReviewsCount }] : []),
                             ].filter((sub) => canViewTab(sub.id)).map((sub) => (
                               <button
@@ -2619,7 +2676,7 @@
                       </div>
                       )}
 
-                      {canViewTab('orders') && (
+                      {currentVendorId && canViewTab('orders') && (
                       <button
                         onClick={() => safeSetActiveTab('orders')}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
@@ -2640,7 +2697,7 @@
                       </button>
                       )}
 
-                      {canViewTab('shipping_zones') && (
+                      {currentVendorId && canViewTab('shipping_zones') && (
                       <button
                         onClick={() => safeSetActiveTab('shipping_zones')}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
@@ -2684,11 +2741,6 @@
                           <span>📜</span>
                           <span>Nhật Ký Hoạt Động</span>
                         </span>
-                        {auditLogs.length > 0 && (
-                          <span className="text-[10px] bg-[#27272a] text-slate-400 font-bold px-1.5 py-0.2 rounded-full">
-                            {auditLogs.length}
-                          </span>
-                        )}
                       </button>
 
                       {/* Mục Lớn: Quản Lý Tài Khoản & Phân Quyền */}
@@ -3151,7 +3203,19 @@
                 {/* 0. TAB TỔNG QUAN DOANH THU & DỮ LIỆU THẬT */}
                 {activeTab === 'audit_logs' && (() => {
                   const q = auditSearch.trim().toLowerCase();
-                  const filteredAuditLogs = auditLogs.filter((log) => {
+                  const sellerEmail = String(adminUser?.email || '').toLowerCase();
+                  const sellerShopName = String(adminUser?.vendor?.name || '').toLowerCase();
+                  const scopedAuditLogs = currentVendorId
+                    ? auditLogs.filter((log) => {
+                        const txt = `${log.actor || ''} ${log.target || ''} ${log.detail || ''}`.toLowerCase();
+                        return (
+                          (sellerEmail && txt.includes(sellerEmail)) ||
+                          (sellerShopName && txt.includes(sellerShopName)) ||
+                          txt.includes(String(currentVendorId).toLowerCase())
+                        );
+                      })
+                    : auditLogs;
+                  const filteredAuditLogs = scopedAuditLogs.filter((log) => {
                     if (q) {
                       const hay = `${log.actor || ''} ${log.action || ''} ${log.target || ''} ${log.detail || ''}`.toLowerCase();
                       if (!hay.includes(q)) return false;
@@ -3171,11 +3235,13 @@
                     <div className="bg-[#18181b] border border-[#27272a] rounded-2xl p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <div>
-                          <h3 className="text-sm font-bold text-slate-100">📜 Nhật Ký Hoạt Động Admin</h3>
+                          <h3 className="text-sm font-bold text-slate-100">
+                            {currentVendorId ? `📜 Nhật Ký Hoạt Động Shop (${adminUser?.vendor?.name || ''})` : '📜 Nhật Ký Hoạt Động Toàn Sàn (Admin)'}
+                          </h3>
                           <p className="text-xs text-slate-400 mt-0.5">Tự động ghi lại mọi thao tác thêm, sửa, xóa sản phẩm, đơn hàng, voucher và nhập Excel.</p>
                         </div>
                         <span className="text-xs font-bold text-orange-400 bg-orange-950/50 border border-orange-800/40 px-3 py-1 rounded-full">
-                          {filteredAuditLogs.length} / {auditLogs.length} hoạt động
+                          {filteredAuditLogs.length} / {scopedAuditLogs.length} hoạt động
                         </span>
                       </div>
 
@@ -3971,7 +4037,18 @@
                               <td className="py-3.5 px-6 flex items-center gap-3">
                                 <img src={p.image} alt={p.name} className="w-12 h-12 rounded-lg object-cover bg-[#121214] border border-[#27272a] shrink-0" />
                                 <div>
-                                  <div className="font-bold text-slate-100 text-sm line-clamp-1">{p.name}</div>
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="font-bold text-slate-100 text-sm line-clamp-1">{p.name}</span>
+                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
+                                      p.status === 'pending'
+                                        ? 'bg-amber-950/70 text-amber-300 border-amber-700/50'
+                                        : p.status === 'rejected'
+                                        ? 'bg-rose-950/70 text-rose-300 border-rose-700/50'
+                                        : 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50'
+                                    }`}>
+                                      {p.status === 'pending' ? '⏳ Chờ duyệt' : p.status === 'rejected' ? '🚫 Từ chối' : '✅ Đã duyệt'}
+                                    </span>
+                                  </div>
                                   <div className="text-[10px] text-slate-500 font-mono">
                                     Quy cách: {p.weight || '1kg'}
                                     {p.actual_weight && <span className="ml-2 text-emerald-400">• {p.actual_weight}</span>}
@@ -4025,14 +4102,21 @@
                                   </>
                                 ) : (
                                   <>
-                                    <a
-                                      href={`${STOREFRONT_URL}/products/${p.id}`}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="inline-block px-2.5 py-1 font-bold text-slate-300 hover:text-white bg-[#27272a] border border-[#3f3f46] rounded"
-                                    >
-                                      Xem SP
-                                    </a>
+                                    {p.status !== 'published' ? (
+                                      <button
+                                        onClick={() => handleApproveProductStatus(p, 'published')}
+                                        className="px-2.5 py-1 font-bold text-emerald-300 hover:text-white bg-emerald-600/80 hover:bg-emerald-500 rounded"
+                                      >
+                                        ✅ Duyệt
+                                      </button>
+                                    ) : (
+                                      <button
+                                        onClick={() => handleApproveProductStatus(p, 'rejected')}
+                                        className="px-2.5 py-1 font-bold text-amber-300 hover:text-amber-200 bg-amber-950/60 border border-amber-700/50 rounded"
+                                      >
+                                        Ẩn SP
+                                      </button>
+                                    )}
                                     <button
                                       onClick={() => handleDeleteProduct(p.id)}
                                       className="px-2.5 py-1 font-bold text-rose-400 hover:text-rose-300 bg-rose-950/60 border border-rose-800/40 rounded"
