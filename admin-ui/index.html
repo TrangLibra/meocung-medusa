@@ -1240,6 +1240,8 @@
               is_active: Boolean(voucherForm.is_active),
               applicable_products:
                 voucherForm.apply_scope === 'specific' ? voucherForm.applicable_products : [],
+              vendor_id: currentVendorId || '',
+              vendor_name: currentVendorId ? (adminUser?.vendor?.name || 'Gian hàng Seller') : '',
             };
             const res = await fetch(url, {
               method,
