@@ -2343,8 +2343,14 @@
               (adminUser?.vendor?.name && String(rev.vendor_name || '').toLowerCase() === adminUser.vendor.name.toLowerCase())
             )
           : reviewsList;
+        const shopOrdersList = currentVendorId
+          ? orders.filter((o) =>
+              o.vendor_id === currentVendorId ||
+              (Array.isArray(o.items) && o.items.some((it) => it.vendor_id === currentVendorId))
+            )
+          : orders;
         const unseenReviewsCount = shopReviewsList.filter((r) => !seenReviewIds.includes(String(r.id))).length;
-        const unseenOrdersCount = orders.filter((o) => !seenOrderIds.includes(String(o.id || o.order_code || ''))).length;
+        const unseenOrdersCount = shopOrdersList.filter((o) => !seenOrderIds.includes(String(o.id || o.order_code || ''))).length;
 
         useEffect(() => {
           if (activeTab === 'reviews' && shopReviewsList.length > 0) {
@@ -2354,14 +2360,14 @@
               try { localStorage.setItem('mc_seen_reviews', JSON.stringify(ids)); } catch {}
             }
           }
-          if (activeTab === 'orders' && orders.length > 0) {
-            const ids = Array.from(new Set([...seenOrderIds, ...orders.map((o) => String(o.id || o.order_code || ''))]));
+          if (activeTab === 'orders' && shopOrdersList.length > 0) {
+            const ids = Array.from(new Set([...seenOrderIds, ...shopOrdersList.map((o) => String(o.id || o.order_code || ''))]));
             if (ids.length !== seenOrderIds.length) {
               setSeenOrderIds(ids);
               try { localStorage.setItem('mc_seen_orders', JSON.stringify(ids)); } catch {}
             }
           }
-        }, [activeTab, shopReviewsList.length, orders.length]);
+        }, [activeTab, shopReviewsList.length, shopOrdersList.length]);
 
         const filteredPosts = posts.filter(p =>
           (p.title || '').toLowerCase().includes(postSearch.toLowerCase())
