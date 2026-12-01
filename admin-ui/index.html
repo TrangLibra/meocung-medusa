@@ -583,7 +583,8 @@
         });
 
         const fetchCommerceRules = async () => {
-          for (const url of getCmsApiCandidates('/api/admin/commerce-rules')) {
+          const qs = currentVendorId ? `?vendor_id=${encodeURIComponent(currentVendorId)}` : '';
+          for (const url of getCmsApiCandidates(`/api/admin/commerce-rules${qs}`)) {
             try {
               const res = await fetch(url);
               if (res.ok) {
@@ -616,8 +617,8 @@
                 end_at: ruleForm.end_at,
               };
           const payload = editingRule
-            ? { id: editingRule.id, name: ruleForm.name, is_active: ruleForm.is_active, config }
-            : { rule_type: ruleForm.rule_type, name: ruleForm.name, is_active: ruleForm.is_active, config };
+            ? { id: editingRule.id, name: ruleForm.name, is_active: ruleForm.is_active, config, vendor_id: currentVendorId || '' }
+            : { rule_type: ruleForm.rule_type, name: ruleForm.name, is_active: ruleForm.is_active, config, vendor_id: currentVendorId || '' };
           for (const url of getCmsApiCandidates('/api/admin/commerce-rules')) {
             try {
               const res = await fetch(url, {
