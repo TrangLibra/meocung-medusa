@@ -2365,8 +2365,8 @@
           const matchSearch = (p.name || '').toLowerCase().includes(q) || (p.vendor || '').toLowerCase().includes(q);
           if (!matchSearch) return false;
           if (!currentVendorId) {
-            // Pure Marketplace: Admin chỉ kiểm duyệt sản phẩm của Seller (không hiện SP sàn cũ)
-            return Boolean(p.vendor_id && p.vendor_id !== 'vendor_meocung_official');
+            // Pure Marketplace: Mục Duyệt Sản Phẩm của Admin chỉ hiện các SP Seller chưa được duyệt
+            return Boolean(p.vendor_id && p.vendor_id !== 'vendor_meocung_official' && p.status !== 'published');
           }
           return p.vendor_id === currentVendorId || (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase());
         }).sort((a, b) => {
