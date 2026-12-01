@@ -2682,7 +2682,6 @@
                           <div className="mt-1 ml-3 pl-2.5 border-l border-[#27272a] space-y-0.5">
                             {[
                               { id: 'customers', icon: '🧑', label: 'Người Dùng (Khách Hàng)' },
-                              { id: 'staff', icon: '🧑‍💼', label: 'Nhân Viên Quản Trị', badge: staffList.length },
                               { id: 'roles', icon: '✅', label: 'Duyệt TK Seller', badge: vendorsList.filter((v) => v.status === 'pending').length },
                             ].filter((sub) => canViewTab(sub.id)).map((sub) => (
                               <button
