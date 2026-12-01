@@ -2204,7 +2204,7 @@
               id: newId,
               ...productForm,
               categoryName: catNames[productForm.category],
-              status: currentVendorId ? 'pending' : 'published'
+              status: currentVendorId ? 'proposed' : 'published'
             };
             setProducts(prev => [payload, ...prev]);
           }
@@ -2370,10 +2370,10 @@
           }
           return p.vendor_id === currentVendorId || (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase());
         }).sort((a, b) => {
-          const score = (s) => (s === 'pending' ? 0 : s === 'rejected' ? 2 : 1);
+          const score = (s) => (s === 'proposed' || s === 'draft' || s === 'pending' ? 0 : s === 'rejected' ? 2 : 1);
           return score(a.status) - score(b.status);
         });
-        const pendingProductsCount = products.filter((p) => p.vendor_id && p.vendor_id !== 'vendor_meocung_official' && p.status === 'pending').length;
+        const pendingProductsCount = products.filter((p) => p.vendor_id && p.vendor_id !== 'vendor_meocung_official' && p.status !== 'published').length;
 
         const shopReviewsList = currentVendorId
           ? reviewsList.filter((rev) =>
@@ -4040,13 +4040,13 @@
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span className="font-bold text-slate-100 text-sm line-clamp-1">{p.name}</span>
                                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
-                                      p.status === 'pending'
+                                      p.status === 'proposed' || p.status === 'draft' || p.status === 'pending'
                                         ? 'bg-amber-950/70 text-amber-300 border-amber-700/50'
                                         : p.status === 'rejected'
                                         ? 'bg-rose-950/70 text-rose-300 border-rose-700/50'
                                         : 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50'
                                     }`}>
-                                      {p.status === 'pending' ? '⏳ Chờ duyệt' : p.status === 'rejected' ? '🚫 Từ chối' : '✅ Đã duyệt'}
+                                      {p.status === 'proposed' || p.status === 'draft' || p.status === 'pending' ? '⏳ Chờ duyệt' : p.status === 'rejected' ? '🚫 Từ chối' : '✅ Đã duyệt'}
                                     </span>
                                   </div>
                                   <div className="text-[10px] text-slate-500 font-mono">
