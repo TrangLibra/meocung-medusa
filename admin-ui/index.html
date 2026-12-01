@@ -2681,7 +2681,7 @@
                             {[
                               { id: 'customers', icon: '🧑', label: 'Người Dùng (Khách Hàng)' },
                               { id: 'staff', icon: '🧑‍💼', label: 'Nhân Viên Quản Trị', badge: staffList.length },
-                              { id: 'roles', icon: '🛡️', label: 'Phân Quyền (RBAC)', badge: rolesList.length },
+                              { id: 'roles', icon: '✅', label: 'Duyệt TK Seller', badge: vendorsList.filter((v) => v.status === 'pending').length },
                             ].filter((sub) => canViewTab(sub.id)).map((sub) => (
                               <button
                                 key={sub.id}
@@ -2908,7 +2908,7 @@
                     {activeTab === 'inventory' && 'Medusa Inventory: Quản Lý Tồn Kho & Nhập Hàng'}
                     {activeTab === 'price_lists' && 'Medusa Pricing: Bảng Giá Niêm Yết & Khuyến Mãi'}
                     {activeTab === 'staff' && 'Hệ Thống: Quản Lý Nhân Viên Quản Trị'}
-                    {activeTab === 'roles' && 'Hệ Thống: Phân Quyền Vai Trò Chi Tiết (RBAC)'}
+                    {activeTab === 'roles' && 'Marketplace: Duyệt Tài Khoản Đăng Ký Thành Seller'}
                     {activeTab === 'vendors' && 'Medusa Marketplace: Quản Lý Gian Hàng & Seller Trên Sàn'}
                     {activeTab === 'my_shop' && `Kênh Người Bán: Hồ Sơ Gian Hàng (${adminUser?.vendor?.name || ''})`}
                     {activeTab === 'settings' && 'Hệ Thống: Cài Đặt Cửa Hàng, Thanh Toán & Bảo Mật'}
@@ -2977,7 +2977,7 @@
                     </button>
                   )}
 
-                  {activeTab === 'roles' && canPerm('staff', 'create') && (
+                  {activeTab === 'roles' && false && canPerm('staff', 'create') && (
                     <button
                       onClick={() => { setRoleForm({ name: '', code: '', description: '' }); setIsRoleModalOpen(true); }}
                       className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-lg shadow-sm"
@@ -3611,72 +3611,121 @@
                   </div>
                 )}
 
-                {/* 0.7. TAB PHÂN QUYỀN VAI TRÒ CHI TIẾT (RBAC MATRIX - ADMIN_ROLES TABLE) */}
+                {/* 0.7. TAB DUYỆT TÀI KHOẢN THÀNH SELLER (PURE MARKETPLACE) */}
                 {activeTab === 'roles' && (
                   <div className="space-y-5 max-w-6xl mx-auto">
-                    <div className="bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
-                      <h3 className="font-bold text-slate-100 text-sm">🛡️ Ma Trận Phân Quyền Chi Tiết Theo Chức Năng</h3>
-                      <p className="text-xs text-slate-400">Tích chọn quyền Xem / Thêm / Sửa / Xóa cho từng vai trò nhân viên trong hệ thống Admin.</p>
+                    <div className="bg-[#18181b] p-4 rounded-xl border border-[#27272a] flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-slate-100 text-sm">✅ Duyệt Tài Khoản Đăng Ký Thành Seller</h3>
+                        <p className="text-xs text-slate-400">Phê duyệt hồ sơ người dùng đăng ký mở Gian hàng bán trên sàn Mèo Cưng Marketplace.</p>
+                      </div>
+                      <button
+                        onClick={() => safeSetActiveTab('vendors')}
+                        className="px-3 py-1.5 rounded-lg bg-orange-600/20 hover:bg-orange-600/30 border border-orange-500/40 text-orange-300 text-xs font-bold"
+                      >
+                        🏬 Quản lý Hoa hồng & Gian hàng →
+                      </button>
                     </div>
 
-                    {rolesList.map((roleObj) => (
-                      <div key={roleObj.id} className="bg-[#18181b] rounded-xl border border-[#27272a] overflow-hidden shadow-lg">
-                        <div className="p-4 border-b border-[#27272a] flex items-center justify-between bg-[#141416]">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-bold text-slate-100 text-sm">{roleObj.name}</h4>
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-orange-950/60 text-orange-400 border border-orange-800/40">{roleObj.code}</span>
+                    {/* Danh sách chờ duyệt */}
+                    {(() => {
+                      const pendingSellers = vendorsList.filter((v) => v.status === 'pending');
+                      const otherSellers = vendorsList.filter((v) => v.status !== 'pending' && v.id !== 'vendor_meocung_official');
+                      return (
+                        <>
+                          <div className="bg-[#18181b] rounded-xl border border-amber-700/40 overflow-hidden shadow-lg">
+                            <div className="p-4 border-b border-[#27272a] bg-amber-950/20 flex items-center justify-between">
+                              <h4 className="font-bold text-amber-300 text-sm">⏳ Hồ Sơ Đang Chờ Duyệt ({pendingSellers.length})</h4>
                             </div>
-                            <p className="text-xs text-slate-400 mt-0.5">{roleObj.description}</p>
+                            {pendingSellers.length === 0 ? (
+                              <div className="p-8 text-center text-xs text-slate-400">
+                                Hiện không có tài khoản nào đang chờ duyệt thành Seller.
+                              </div>
+                            ) : (
+                              <div className="divide-y divide-[#27272a]">
+                                {pendingSellers.map((v) => (
+                                  <div key={v.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#202024]/50">
+                                    <div className="space-y-1">
+                                      <div className="flex items-center gap-2">
+                                        <span className="font-bold text-slate-100 text-sm">🏬 {v.name}</span>
+                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">Chờ duyệt</span>
+                                      </div>
+                                      <p className="text-xs text-slate-400">
+                                        📧 {v.owner_email || 'Chưa có email'} {v.phone ? `• 📞 ${v.phone}` : ''} {v.address ? `• 📍 ${v.address}` : ''}
+                                      </p>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <button
+                                        onClick={() => handleUpdateVendor(v.id, { status: 'approved' })}
+                                        className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm"
+                                      >
+                                        ✅ Duyệt thành Seller
+                                      </button>
+                                      <button
+                                        onClick={() => handleUpdateVendor(v.id, { status: 'suspended' })}
+                                        className="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-300 text-xs font-bold"
+                                      >
+                                        🚫 Từ chối
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                          {roleObj.code !== 'admin' && (
-                            <button onClick={() => handleDeleteRole(roleObj.id)} className="px-2.5 py-1 text-xs font-bold text-rose-400 bg-rose-950/60 border border-rose-800/40 rounded">Xóa vai trò</button>
-                          )}
-                        </div>
-                        <div className="p-4 overflow-x-auto">
-                          <table className="w-full text-left text-xs">
-                            <thead>
-                              <tr className="text-[11px] font-bold text-slate-400 uppercase border-b border-[#27272a]">
-                                <th className="py-2 pr-4">Phân Hệ Quản Trị</th>
-                                <th className="py-2 px-4 text-center">👁️ Xem</th>
-                                <th className="py-2 px-4 text-center">➕ Thêm Mới</th>
-                                <th className="py-2 px-4 text-center">✏️ Chỉnh Sửa</th>
-                                <th className="py-2 px-4 text-center">🗑️ Xóa</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#27272a]/50">
-                              {[
-                                { key: 'products', label: '📦 Sản Phẩm & Danh Mục' },
-                                { key: 'inventory', label: '📥 Quản Lý Tồn Kho & Giá' },
-                                { key: 'orders', label: '🛍️ Đơn Hàng & Vận Chuyển' },
-                                { key: 'customers', label: '🧑 Khách Hàng Thành Viên' },
-                                { key: 'posts', label: '📰 Bài Viết, Banner & Voucher' },
-                                { key: 'theme', label: '🎨 Tùy Chỉnh Giao Diện Web' },
-                                { key: 'staff', label: '🧑‍💼 Nhân Viên & Phân Quyền' },
-                                { key: 'settings', label: '⚙️ Cài Đặt Hệ Thống' },
-                              ].map((mod) => {
-                                const p = roleObj.permissions?.[mod.key] || {};
-                                return (
-                                  <tr key={mod.key} className="hover:bg-[#202024]/40">
-                                    <td className="py-2.5 pr-4 font-semibold text-slate-200">{mod.label}</td>
-                                    {['view', 'create', 'edit', 'delete'].map((act) => (
-                                      <td key={act} className="py-2.5 px-4 text-center">
-                                        <input
-                                          type="checkbox"
-                                          checked={Boolean(p[act])}
-                                          onChange={() => handleTogglePermission(roleObj, mod.key, act)}
-                                          className="w-4 h-4 accent-orange-500 cursor-pointer"
-                                        />
-                                      </td>
-                                    ))}
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    ))}
+
+                          {/* Danh sách Seller đã duyệt / đã khóa */}
+                          <div className="bg-[#18181b] rounded-xl border border-[#27272a] overflow-hidden shadow-lg">
+                            <div className="p-4 border-b border-[#27272a] bg-[#141416]">
+                              <h4 className="font-bold text-slate-100 text-sm">🏪 Tài Khoản Seller Đã Xử Lý ({otherSellers.length})</h4>
+                            </div>
+                            <div className="divide-y divide-[#27272a]">
+                              {otherSellers.map((v) => (
+                                <div key={v.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#202024]/40">
+                                  <div>
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-bold text-slate-100 text-sm">{v.name}</span>
+                                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${v.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}`}>
+                                        {v.status === 'approved' ? 'Đã duyệt Seller' : 'Đã tạm khóa'}
+                                      </span>
+                                      <span className="text-[10px] text-slate-400">Hoa hồng: <strong className="text-orange-400">{Number(v.commission_rate ?? 5)}%</strong></span>
+                                    </div>
+                                    <p className="text-xs text-slate-400 mt-0.5">
+                                      📧 {v.owner_email || '—'} {v.phone ? `• 📞 ${v.phone}` : ''}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0">
+                                    <a
+                                      href={`${STOREFRONT_URL}/shop/${v.handle || v.id}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="px-2.5 py-1 rounded bg-[#27272a] hover:bg-[#323238] text-slate-200 text-xs font-bold"
+                                    >
+                                      Xem Shop
+                                    </a>
+                                    {v.status === 'approved' ? (
+                                      <button
+                                        onClick={() => handleUpdateVendor(v.id, { status: 'suspended' })}
+                                        className="px-2.5 py-1 rounded bg-rose-950/60 hover:bg-rose-900 border border-rose-800/40 text-rose-300 text-xs font-bold"
+                                      >
+                                        Tạm khóa
+                                      </button>
+                                    ) : (
+                                      <button
+                                        onClick={() => handleUpdateVendor(v.id, { status: 'approved' })}
+                                        className="px-2.5 py-1 rounded bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-800/40 text-emerald-300 text-xs font-bold"
+                                      >
+                                        Mở lại Seller
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      );
+                    })()}
                   </div>
                 )}
 
@@ -6900,7 +6949,7 @@
                         { tab: 'orders', label: '🚚 Đơn Hàng & Vận Chuyển' },
                         { tab: 'customers', label: '🧑 Khách Hàng (Gmail OTP)' },
                         { tab: 'staff', label: '🧑‍💼 Nhân Viên Quản Trị' },
-                        { tab: 'roles', label: '🛡️ Phân Quyền (RBAC)' },
+                        { tab: 'roles', label: '✅ Duyệt TK Seller' },
                         { tab: 'posts', label: '📰 Cẩm Nang Nuôi Mèo (PayloadCMS)' },
                         { tab: 'banners', label: '🖼️ Banner Quảng Cáo & Slider' },
                         { tab: 'coupons', label: '🏷️ Mã Giảm Giá & Voucher' },
