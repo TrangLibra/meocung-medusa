@@ -1676,6 +1676,18 @@
         const [categoriesList, setCategoriesList] = useState([]);
         const [collectionsList, setCollectionsList] = useState([]);
         const [reviewsList, setReviewsList] = useState([]);
+        const [seenReviewIds, setSeenReviewIds] = useState(() => {
+          try {
+            const raw = localStorage.getItem('mc_seen_reviews');
+            return raw ? JSON.parse(raw) : [];
+          } catch { return []; }
+        });
+        const [seenOrderIds, setSeenOrderIds] = useState(() => {
+          try {
+            const raw = localStorage.getItem('mc_seen_orders');
+            return raw ? JSON.parse(raw) : [];
+          } catch { return []; }
+        });
         const [productMenuOpen, setProductMenuOpen] = useState(true);
         const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
@@ -2325,6 +2337,32 @@
           return p.vendor_id === currentVendorId || (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase());
         });
 
+        const shopReviewsList = currentVendorId
+          ? reviewsList.filter((rev) =>
+              rev.vendor_id === currentVendorId ||
+              (adminUser?.vendor?.name && String(rev.vendor_name || '').toLowerCase() === adminUser.vendor.name.toLowerCase())
+            )
+          : reviewsList;
+        const unseenReviewsCount = shopReviewsList.filter((r) => !seenReviewIds.includes(String(r.id))).length;
+        const unseenOrdersCount = orders.filter((o) => !seenOrderIds.includes(String(o.id || o.order_code || ''))).length;
+
+        useEffect(() => {
+          if (activeTab === 'reviews' && shopReviewsList.length > 0) {
+            const ids = Array.from(new Set([...seenReviewIds, ...shopReviewsList.map((r) => String(r.id))]));
+            if (ids.length !== seenReviewIds.length) {
+              setSeenReviewIds(ids);
+              try { localStorage.setItem('mc_seen_reviews', JSON.stringify(ids)); } catch {}
+            }
+          }
+          if (activeTab === 'orders' && orders.length > 0) {
+            const ids = Array.from(new Set([...seenOrderIds, ...orders.map((o) => String(o.id || o.order_code || ''))]));
+            if (ids.length !== seenOrderIds.length) {
+              setSeenOrderIds(ids);
+              try { localStorage.setItem('mc_seen_orders', JSON.stringify(ids)); } catch {}
+            }
+          }
+        }, [activeTab, shopReviewsList.length, orders.length]);
+
         const filteredPosts = posts.filter(p =>
           (p.title || '').toLowerCase().includes(postSearch.toLowerCase())
         );
@@ -2541,12 +2579,12 @@
                         {productMenuOpen && (
                           <div className="mt-1 ml-3 pl-2.5 border-l border-[#27272a] space-y-0.5">
                             {[
-                              { id: 'products', icon: '🛍️', label: currentVendorId ? 'Danh Sách Sản Phẩm' : 'Kiểm Duyệt Sản Phẩm', badge: filteredProducts.length },
+                              { id: 'products', icon: '🛍️', label: currentVendorId ? 'Danh Sách Sản Phẩm' : 'Kiểm Duyệt Sản Phẩm' },
                               ...(currentVendorId ? [{ id: 'inventory', icon: '📥', label: 'Quản Lý Tồn Kho' }] : []),
-                              { id: 'categories', icon: '🗂️', label: 'Danh Mục Sản Phẩm', badge: categoriesList.length },
-                              ...(currentVendorId ? [{ id: 'collections', icon: '✨', label: 'Bộ Sưu Tập', badge: collectionsList.length }] : []),
+                              { id: 'categories', icon: '🗂️', label: 'Danh Mục Sản Phẩm' },
+                              ...(currentVendorId ? [{ id: 'collections', icon: '✨', label: 'Bộ Sưu Tập' }] : []),
                               ...(currentVendorId ? [{ id: 'price_lists', icon: '💰', label: 'Bảng Giá & Khuyến Mãi' }] : []),
-                              ...(currentVendorId ? [{ id: 'reviews', icon: '⭐', label: 'Đánh Giá Sản Phẩm', badge: reviewsList.length }] : []),
+                              ...(currentVendorId ? [{ id: 'reviews', icon: '⭐', label: 'Đánh Giá Sản Phẩm', unreadBadge: unseenReviewsCount }] : []),
                             ].filter((sub) => canViewTab(sub.id)).map((sub) => (
                               <button
                                 key={sub.id}
@@ -2562,8 +2600,10 @@
                                   <span>{sub.icon}</span>
                                   <span className="truncate">{sub.label}</span>
                                 </span>
-                                {sub.badge !== undefined && (
-                                  <span className="text-[9px] bg-[#27272a] text-slate-300 px-1.5 rounded-full">{sub.badge}</span>
+                                {sub.unreadBadge > 0 && (
+                                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                                    {sub.unreadBadge}
+                                  </span>
                                 )}
                               </button>
                             ))}
@@ -2585,9 +2625,11 @@
                           <span>🛍️</span>
                           <span>Đơn Hàng & Vận Chuyển</span>
                         </span>
-                        <span className="text-[10px] bg-[#27272a] text-slate-400 font-bold px-1.5 py-0.2 rounded-full">
-                          {orders.length}
-                        </span>
+                        {unseenOrdersCount > 0 && (
+                          <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                            {unseenOrdersCount}
+                          </span>
+                        )}
                       </button>
                       )}
 
