@@ -4417,7 +4417,7 @@
                         >
                           <option value="all">Tất cả loại mã</option>
                           <option value="promo">Khuyến mãi (% / Tiền)</option>
-                          <option value="freeship">Free Ship</option>
+                          {!currentVendorId && <option value="freeship">Free Ship</option>}
                         </select>
                         <button
                           onClick={() => fetchVouchers()}
@@ -4436,12 +4436,14 @@
                         >
                           ➕ Tạo Khuyến Mãi
                         </button>
-                        <button
-                          onClick={handleOpenCreateFreeship}
-                          className="px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm"
-                        >
-                          🚚 Tạo Mã Free Ship
-                        </button>
+                        {!currentVendorId && (
+                          <button
+                            onClick={handleOpenCreateFreeship}
+                            className="px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm"
+                          >
+                            🚚 Tạo Mã Free Ship
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -4577,7 +4579,7 @@
                                 >
                                   <option value="percent">Giảm theo %</option>
                                   <option value="fixed">Giảm tiền (VNĐ)</option>
-                                  <option value="freeship">Free Ship</option>
+                                  {!currentVendorId && <option value="freeship">Free Ship</option>}
                                 </select>
                               </div>
                             </div>
