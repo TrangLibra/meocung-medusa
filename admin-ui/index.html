@@ -3756,6 +3756,20 @@
                                       <p className="text-xs text-slate-400">
                                         📧 {v.owner_email || 'Chưa có email'} {v.phone ? `• 📞 ${v.phone}` : ''} {v.address ? `• 📍 ${v.address}` : ''}
                                       </p>
+                                      {(v.cccd_number || v.cccd_image) && (
+                                        <div className="flex items-center gap-2.5 pt-1">
+                                          {v.cccd_image && (
+                                            <a href={v.cccd_image} target="_blank" rel="noreferrer" title="Bấm để xem ảnh CCCD đầy đủ">
+                                              <img src={v.cccd_image} alt="CCCD" className="w-16 h-10 object-cover rounded-lg border border-emerald-600/50" />
+                                            </a>
+                                          )}
+                                          <div className="text-[11px] text-emerald-300">
+                                            <span className="font-bold">🪪 Google AI eKYC: {v.cccd_verified ? 'Đã xác thực' : 'Chưa xác thực'}</span>
+                                            {v.cccd_number && <span className="ml-2">Số: <strong>{v.cccd_number}</strong></span>}
+                                            {v.cccd_name && <span className="ml-2">• {v.cccd_name}</span>}
+                                          </div>
+                                        </div>
+                                      )}
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
                                       <button
