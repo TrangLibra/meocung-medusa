@@ -2208,7 +2208,7 @@
               id: newId,
               ...productForm,
               categoryName: catNames[productForm.category],
-              status: currentVendorId ? 'proposed' : 'published'
+              status: 'published'
             };
             setProducts(prev => [payload, ...prev]);
           }
@@ -2225,7 +2225,7 @@
               const res = await fetch(getCmsApiCandidates('/api/medusa/products')[0], {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...productForm, categoryName: catNames[productForm.category], status: currentVendorId ? 'proposed' : 'published' })
+                body: JSON.stringify({ ...productForm, categoryName: catNames[productForm.category], status: 'published' })
               });
               if (!res.ok) throw new Error('Create failed');
             }
@@ -2369,8 +2369,8 @@
           const matchSearch = (p.name || '').toLowerCase().includes(q) || (p.vendor || '').toLowerCase().includes(q);
           if (!matchSearch) return false;
           if (!currentVendorId) {
-            // Pure Marketplace: Mục Duyệt Sản Phẩm của Admin chỉ hiện các SP Seller chưa được duyệt
-            return Boolean(p.vendor_id && p.vendor_id !== 'vendor_meocung_official' && p.status !== 'published');
+            // Pure Marketplace: Admin xem toàn bộ sản phẩm của các Seller trên sàn
+            return Boolean(p.vendor_id && p.vendor_id !== 'vendor_meocung_official');
           }
           return p.vendor_id === currentVendorId || (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase());
         }).sort((a, b) => {
@@ -2616,14 +2616,9 @@
                           }`}
                         >
                           <span className="flex items-center gap-2.5">
-                            <span>✅</span>
-                            <span>Duyệt Sản Phẩm</span>
+                            <span>📦</span>
+                            <span>Sản Phẩm Toàn Sàn</span>
                           </span>
-                          {pendingProductsCount > 0 && (
-                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
-                              {pendingProductsCount}
-                            </span>
-                          )}
                         </button>
                       )}
 
@@ -4106,21 +4101,14 @@
                                   </>
                                 ) : (
                                   <>
-                                    {p.status !== 'published' ? (
-                                      <button
-                                        onClick={() => handleApproveProductStatus(p, 'published')}
-                                        className="px-2.5 py-1 font-bold text-emerald-300 hover:text-white bg-emerald-600/80 hover:bg-emerald-500 rounded"
-                                      >
-                                        ✅ Duyệt
-                                      </button>
-                                    ) : (
-                                      <button
-                                        onClick={() => handleApproveProductStatus(p, 'rejected')}
-                                        className="px-2.5 py-1 font-bold text-amber-300 hover:text-amber-200 bg-amber-950/60 border border-amber-700/50 rounded"
-                                      >
-                                        Ẩn SP
-                                      </button>
-                                    )}
+                                    <a
+                                      href={`${STOREFRONT_URL}/products/${p.id}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-block px-2.5 py-1 font-bold text-slate-300 hover:text-white bg-[#27272a] border border-[#3f3f46] rounded"
+                                    >
+                                      Xem SP
+                                    </a>
                                     <button
                                       onClick={() => handleDeleteProduct(p.id)}
                                       className="px-2.5 py-1 font-bold text-rose-400 hover:text-rose-300 bg-rose-950/60 border border-rose-800/40 rounded"
