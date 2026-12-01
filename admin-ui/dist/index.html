@@ -2357,8 +2357,10 @@
                     categoryName: p.category_name || 'Sản phẩm Mèo Cưng',
                     price: Number(p.price) || 0,
                     weight: p.weight || '',
+                    actual_weight: p.actual_weight || '',
                     inventory: Number(p.inventory) || 0,
                     vendor: p.vendor || 'Mèo Cưng Official',
+                    vendor_id: p.vendor_id || '',
                     status: p.status || 'published',
                     image: p.image || '',
                     description: p.description || '',
@@ -2537,11 +2539,11 @@
                         {productMenuOpen && (
                           <div className="mt-1 ml-3 pl-2.5 border-l border-[#27272a] space-y-0.5">
                             {[
-                              { id: 'products', icon: '🛍️', label: 'Danh Sách Sản Phẩm', badge: products.length },
-                              { id: 'inventory', icon: '📥', label: 'Quản Lý Tồn Kho' },
+                              { id: 'products', icon: '🛍️', label: currentVendorId ? 'Danh Sách Sản Phẩm' : 'Kiểm Duyệt Sản Phẩm', badge: filteredProducts.length },
+                              ...(currentVendorId ? [{ id: 'inventory', icon: '📥', label: 'Quản Lý Tồn Kho' }] : []),
                               { id: 'categories', icon: '🗂️', label: 'Danh Mục Sản Phẩm', badge: categoriesList.length },
-                              { id: 'collections', icon: '✨', label: 'Bộ Sưu Tập', badge: collectionsList.length },
-                              { id: 'price_lists', icon: '💰', label: 'Bảng Giá & Khuyến Mãi' },
+                              ...(currentVendorId ? [{ id: 'collections', icon: '✨', label: 'Bộ Sưu Tập', badge: collectionsList.length }] : []),
+                              ...(currentVendorId ? [{ id: 'price_lists', icon: '💰', label: 'Bảng Giá & Khuyến Mãi' }] : []),
                               { id: 'reviews', icon: '⭐', label: 'Đánh Giá Sản Phẩm', badge: reviewsList.length },
                             ].filter((sub) => canViewTab(sub.id)).map((sub) => (
                               <button
