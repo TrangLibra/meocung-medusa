@@ -2544,7 +2544,7 @@
                               { id: 'categories', icon: '🗂️', label: 'Danh Mục Sản Phẩm', badge: categoriesList.length },
                               ...(currentVendorId ? [{ id: 'collections', icon: '✨', label: 'Bộ Sưu Tập', badge: collectionsList.length }] : []),
                               ...(currentVendorId ? [{ id: 'price_lists', icon: '💰', label: 'Bảng Giá & Khuyến Mãi' }] : []),
-                              { id: 'reviews', icon: '⭐', label: 'Đánh Giá Sản Phẩm', badge: reviewsList.length },
+                              ...(currentVendorId ? [{ id: 'reviews', icon: '⭐', label: 'Đánh Giá Sản Phẩm', badge: reviewsList.length }] : []),
                             ].filter((sub) => canViewTab(sub.id)).map((sub) => (
                               <button
                                 key={sub.id}
