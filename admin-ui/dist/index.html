@@ -1840,24 +1840,27 @@
         const [colForm, setColForm] = useState({ title: '', handle: '' });
 
         const fetchMedusaDbProducts = async () => {
-          for (const url of getCmsApiCandidates('/api/medusa/products')) {
+          for (const url of getCmsApiCandidates('/api/admin/products')) {
             try {
-              const res = await fetch(url);
+              const res = await fetch(url, { cache: 'no-store' });
               if (res.ok) {
                 const data = await res.json();
-                if (data && Array.isArray(data.products) && data.products.length > 0) {
+                if (data && Array.isArray(data.products)) {
                   setProducts(data.products.map(p => ({
                     id: p.id,
-                    name: p.name || p.title,
-                    category: p.categorySlug || 'thuc-an-hat',
-                    categoryName: p.categoryName || 'Thức ăn hạt',
-                    price: p.price || 150000,
+                    sku: p.sku || '',
+                    name: p.name || p.title || '',
+                    category: p.category || p.categorySlug || 'thuc-an-hat',
+                    categoryName: p.category_name || p.categoryName || 'Thức ăn hạt',
+                    price: Number(p.price) || 0,
                     weight: p.weight || '1kg',
-                    inventory: p.inventory ?? 100,
+                    actual_weight: p.actual_weight || '',
+                    inventory: Number(p.inventory ?? 100),
                     vendor: p.vendor || 'Mèo Cưng Official',
+                    vendor_id: p.vendor_id || '',
                     image: p.image || 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=800',
                     description: p.description || '',
-                    status: 'published',
+                    status: p.status || 'proposed',
                   })));
                   return;
                 }
@@ -2155,7 +2158,7 @@
           try {
             const apiBase = window.location.hostname === 'localhost'
               ? 'http://localhost:3000'
-              : 'https://meocung-ecommerce-atoan.vercel.app';
+              : STOREFRONT_URL;
             fetch(`${apiBase}/api/admin/audit-logs`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -2336,7 +2339,7 @@
           try {
             const apiBase = window.location.hostname === 'localhost'
               ? 'http://localhost:3000'
-              : 'https://meocung-ecommerce-atoan.vercel.app';
+              : STOREFRONT_URL;
             const res = await fetch(`${apiBase}/api/admin/products`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -2427,7 +2430,7 @@
             try {
               const apiBase = window.location.hostname === 'localhost'
                 ? 'http://localhost:3000'
-                : 'https://meocung-ecommerce-atoan.vercel.app';
+                : STOREFRONT_URL;
               const [prodRes, logRes, postRes] = await Promise.all([
                 fetch(`${apiBase}/api/admin/products`, { cache: 'no-store' }).catch(() => null),
                 fetch(`${apiBase}/api/admin/audit-logs`, { cache: 'no-store' }).catch(() => null),
