@@ -100,8 +100,11 @@
       }
       const { useState, useEffect, useRef } = React;
       const INITIAL_POSTS = window.INITIAL_POSTS || [];
-      const PAYLOAD_API_URL = "https://meocung-ecommerce-atoan.vercel.app/api/admin";
-      const STOREFRONT_URL = "https://meocung-ecommerce-atoan.vercel.app";
+      const _isAtoanHost = typeof window !== 'undefined' && window.location.hostname.includes('atoan');
+      const STOREFRONT_URL = _isAtoanHost
+        ? "https://meocung-ecommerce-atoan.vercel.app"
+        : "https://meocung-ecommerce-seven.vercel.app";
+      const PAYLOAD_API_URL = `${STOREFRONT_URL}/api/admin`;
 
       // Dữ liệu sản phẩm Medusa Commerce
       const INITIAL_PRODUCTS = [
