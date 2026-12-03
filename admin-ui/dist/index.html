@@ -871,6 +871,7 @@
           page_home: 'theme',
           page_product_detail: 'theme',
           page_news: 'theme',
+          page_post_detail: 'theme',
           settings: 'settings',
           profile: 'profile',
           my_shop: 'profile',
@@ -1483,14 +1484,14 @@
         const [cmsMenuOpen, setCmsMenuOpen] = useState(false);
         const previewIframeRef = useRef(null);
         const [previewDevice, setPreviewDevice] = useState('desktop');
-        const isCustomizerTab = ['site_logo', 'site_navbar', 'site_footer', 'page_home', 'page_product_detail', 'page_news'].includes(activeTab);
+        const isCustomizerTab = ['site_logo', 'site_navbar', 'site_footer', 'page_home', 'page_product_detail', 'page_news', 'page_post_detail'].includes(activeTab);
 
         const getPreviewUrl = () => {
           const base = window.location.hostname === 'localhost'
             ? 'https://meocung-ecommerce-git-dev-trang-tranglibras-projects.vercel.app'
             : 'https://meocung-ecommerce-git-dev-trang-tranglibras-projects.vercel.app';
           if (activeTab === 'page_product_detail') return base + '/products/p_1795606037461';
-          if (activeTab === 'page_news') return base + '/tin-tuc';
+          if (activeTab === 'page_news' || activeTab === 'page_post_detail') return base + '/tin-tuc';
           return base + '/';
         };
 
@@ -2874,7 +2875,7 @@
                           type="button"
                           onClick={() => setCmsMenuOpen((prev) => !prev)}
                           className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
-                            ['site_logo', 'site_navbar', 'site_footer', 'page_home', 'page_product_detail', 'page_news'].includes(activeTab)
+                            ['site_logo', 'site_navbar', 'site_footer', 'page_home', 'page_product_detail', 'page_news', 'page_post_detail'].includes(activeTab)
                               ? 'bg-indigo-950/70 text-indigo-300 font-bold border border-indigo-700/50'
                               : 'text-slate-300 hover:bg-[#202024] hover:text-slate-100'
                           }`}
@@ -2895,6 +2896,7 @@
                               { id: 'page_home', icon: '🏠', label: 'Trang Chủ (Hero)' },
                               { id: 'page_product_detail', icon: '📦', label: 'Chi Tiết Sản Phẩm' },
                               { id: 'page_news', icon: '📰', label: 'Trang Tin Tức' },
+                              { id: 'page_post_detail', icon: '📖', label: 'Chi Tiết Tin Tức' },
                             ].map((sub) => (
                               <button
                                 key={sub.id}
@@ -3031,6 +3033,7 @@
                     {activeTab === 'page_home' && 'PayloadCMS: Chỉnh Sửa Nội Dung Trang Chủ (Hero)'}
                     {activeTab === 'page_product_detail' && 'PayloadCMS: Chỉnh Sửa Trang Chi Tiết Sản Phẩm'}
                     {activeTab === 'page_news' && 'PayloadCMS: Chỉnh Sửa Trang Tin Tức & Cẩm Nang'}
+                    {activeTab === 'page_post_detail' && 'PayloadCMS: Chỉnh Sửa Trang Chi Tiết Tin Tức'}
                   </h2>
                 </div>
 
@@ -6068,6 +6071,24 @@
                         </label>
                         <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
                           <input type="checkbox" checked={siteSettings.pages_config?.product_detail?.show_rating !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, product_detail: { ...siteSettings.pages_config?.product_detail, show_rating: e.target.checked } } })} />
+                          <span>Hiện sao đánh giá</span>
+                        </label>
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.product_detail?.show_shop_box !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, product_detail: { ...siteSettings.pages_config?.product_detail, show_shop_box: e.target.checked } } })} />
+                          <span>Hiện Khung Shop &amp; SP của Shop</span>
+                        </label>
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.product_detail?.show_specs_table !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, product_detail: { ...siteSettings.pages_config?.product_detail, show_specs_table: e.target.checked } } })} />
+                          <span>Hiện Bảng Thông Số &amp; Mô Tả</span>
+                        </label>
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.product_detail?.show_reviews !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, product_detail: { ...siteSettings.pages_config?.product_detail, show_reviews: e.target.checked } } })} />
+                          <span>Hiện Đánh Giá Sản Phẩm</span>
+                        </label>
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.product_detail?.show_similar_other_shops !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, product_detail: { ...siteSettings.pages_config?.product_detail, show_similar_other_shops: e.target.checked } } })} />
+                          <span>Hiện SP Tương Tự Shop Khác</span>
+                        </label>
                           <span>Hiện sao đánh giá & lượt bán</span>
                         </label>
                         <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
@@ -6186,6 +6207,87 @@
                       <div>
                         <label className="block font-bold text-slate-300 mb-1">Mô tả ngắn trang Tin Tức</label>
                         <textarea rows={2} value={siteSettings.pages_config?.news_page?.subtitle || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, news_page: { ...siteSettings.pages_config?.news_page, subtitle: e.target.value } } })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                      </div>
+                    </div>
+                  </form>
+                )}
+
+                {activeTab === 'page_post_detail' && (
+                  <form onSubmit={handleSaveSiteSettings} className="space-y-5 max-w-4xl mx-auto">
+                    <div className="flex items-center justify-between bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
+                      <div>
+                        <h3 className="font-bold text-slate-100 text-sm">📖 Tùy Chỉnh Trang Chi Tiết Tin Tức (/posts/[slug])</h3>
+                        <p className="text-xs text-slate-400">Chỉnh màu sắc, font chữ, ẩn/hiện từng mục (Ảnh bìa, Ngày đăng, Chia sẻ, Bài viết liên quan, Khung CTA).</p>
+                      </div>
+                      <button type="submit" disabled={siteSaving} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shrink-0">
+                        {siteSaving ? '⏳ Đang lưu...' : '💾 Lưu Chi Tiết Tin Tức'}
+                      </button>
+                    </div>
+
+                    <div className="bg-[#18181b] p-5 rounded-xl border border-[#27272a] space-y-4 text-xs">
+                      <h4 className="font-bold text-indigo-400 uppercase">1. Màu Sắc, Font Chữ &amp; Ẩn/Hiện Từng Mục</h4>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Màu nền bài viết</label>
+                          <input type="color" value={siteSettings.pages_config?.post_detail?.bg_color || '#ffffff'} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, bg_color: e.target.value } } })} className="w-full h-9 bg-[#121214] border border-[#27272a] rounded-lg cursor-pointer p-1" />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Màu chữ</label>
+                          <input type="color" value={siteSettings.pages_config?.post_detail?.text_color || '#111827'} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, text_color: e.target.value } } })} className="w-full h-9 bg-[#121214] border border-[#27272a] rounded-lg cursor-pointer p-1" />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Màu nhấn</label>
+                          <input type="color" value={siteSettings.pages_config?.post_detail?.accent_color || '#ff7f5c'} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, accent_color: e.target.value } } })} className="w-full h-9 bg-[#121214] border border-[#27272a] rounded-lg cursor-pointer p-1" />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Font chữ</label>
+                          <select value={siteSettings.pages_config?.post_detail?.font_family || 'inherit'} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, font_family: e.target.value } } })} className="w-full h-9 bg-[#121214] border border-[#27272a] px-2 rounded-lg text-slate-100">
+                            <option value="inherit">Mặc định</option>
+                            <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+                            <option value="Georgia, serif">Serif (Cổ điển)</option>
+                            <option value="'Courier New', monospace">Monospace</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-5 pt-2 border-t border-[#27272a]">
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.post_detail?.show_cover !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, show_cover: e.target.checked } } })} />
+                          <span>Hiện ảnh bìa bài viết</span>
+                        </label>
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.post_detail?.show_meta !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, show_meta: e.target.checked } } })} />
+                          <span>Hiện ngày đăng &amp; chuyên mục</span>
+                        </label>
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.post_detail?.show_related !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, show_related: e.target.checked } } })} />
+                          <span>Hiện Bài viết liên quan</span>
+                        </label>
+                        <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
+                          <input type="checkbox" checked={siteSettings.pages_config?.post_detail?.show_cta !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, show_cta: e.target.checked } } })} />
+                          <span>Hiện Khung CTA cuối bài</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#18181b] p-5 rounded-xl border border-[#27272a] space-y-4 text-xs">
+                      <h4 className="font-bold text-indigo-400 uppercase">2. Chữ Nút Bấm &amp; Nội Dung Khung CTA</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Chữ nút quay lại</label>
+                          <input type="text" value={siteSettings.pages_config?.post_detail?.back_label || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, back_label: e.target.value } } })} placeholder="← Quay lại Cẩm nang" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Tiêu đề mục Bài viết liên quan</label>
+                          <input type="text" value={siteSettings.pages_config?.post_detail?.related_title || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, related_title: e.target.value } } })} placeholder="Bài viết liên quan" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Tiêu đề Khung CTA</label>
+                          <input type="text" value={siteSettings.pages_config?.post_detail?.cta_title || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, cta_title: e.target.value } } })} placeholder="Tìm sản phẩm phù hợp cho mèo cưng?" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-300 mb-1">Chữ nút Khung CTA</label>
+                          <input type="text" value={siteSettings.pages_config?.post_detail?.cta_btn_text || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, post_detail: { ...siteSettings.pages_config?.post_detail, cta_btn_text: e.target.value } } })} placeholder="Khám phá sản phẩm →" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
+                        </div>
                       </div>
                     </div>
                   </form>
