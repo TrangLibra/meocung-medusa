@@ -2894,17 +2894,25 @@
                         {cmsMenuOpen && (
                           <div className="mt-1 ml-3 pl-2.5 border-l border-[#27272a] space-y-0.5">
                             {[
+                              { type: 'group', label: 'Chung' },
                               { id: 'site_logo', icon: '🏷️', label: 'Logo & Thương Hiệu' },
-                              { id: 'site_navbar', icon: '🧭', label: 'Thanh Navbar & Thông Báo' },
+                              { id: 'site_navbar', icon: '🧭', label: 'Navbar & Thông Báo' },
                               { id: 'site_footer', icon: '🦶', label: 'Chân Trang (Footer)' },
-                              { id: 'page_home', icon: '🏠', label: 'Trang Chủ: Hero & Banner' },
-                              { id: 'page_home_products', icon: '🛍️', label: 'Trang Chủ: Sản Phẩm' },
-                              { id: 'page_home_news', icon: '📰', label: 'Trang Chủ: Tin & Quảng Cáo' },
-                              { id: 'page_products_list', icon: '🛒', label: 'Trang Tất Cả Sản Phẩm' },
+                              { type: 'group', label: 'Trang Chủ' },
+                              { id: 'page_home', icon: '🏠', label: 'Hero & Banner' },
+                              { id: 'page_home_products', icon: '🛍️', label: 'Sản Phẩm & Danh Mục' },
+                              { id: 'page_home_news', icon: '📰', label: 'Tin Tức & Quảng Cáo' },
+                              { type: 'group', label: 'Sản Phẩm' },
+                              { id: 'page_products_list', icon: '🛒', label: 'Tất Cả Sản Phẩm' },
                               { id: 'page_product_detail', icon: '📦', label: 'Chi Tiết Sản Phẩm' },
+                              { type: 'group', label: 'Tin Tức' },
                               { id: 'page_news', icon: '📰', label: 'Trang Tin Tức' },
                               { id: 'page_post_detail', icon: '📖', label: 'Chi Tiết Tin Tức' },
-                            ].map((sub) => (
+                            ].map((sub, sIdx) => sub.type === 'group' ? (
+                              <div key={`grp-${sIdx}`} className="px-2 pt-2.5 pb-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-500">
+                                {sub.label}
+                              </div>
+                            ) : (
                               <button
                                 key={sub.id}
                                 type="button"
@@ -6158,129 +6166,6 @@
                 )}
 
                 {activeTab === 'page_home_products' && (
-                  <form onSubmit={handleSaveSiteSettings} className="space-y-5 max-w-4xl mx-auto">
-                    <div className="flex items-center justify-between bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
-                      <div>
-                        <h3 className="font-bold text-slate-100 text-sm">🛍️ Trang Chủ: Sản Phẩm &amp; Danh Mục</h3>
-                        <p className="text-xs text-slate-400">Tùy chỉnh cụ thể từng danh mục hiển thị và số lượng sản phẩm trên Trang chủ.</p>
-                      </div>
-                      <button type="submit" disabled={siteSaving} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shrink-0">
-                        {siteSaving ? '⏳ Đang lưu...' : '💾 Lưu Cấu Hình'}
-                      </button>
-                    </div>
-                    <div className="bg-[#18181b] p-5 rounded-xl border border-[#27272a] space-y-4 text-xs">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1">Tiêu đề mục Danh mục</label>
-                          <input type="text" value={siteSettings.pages_config?.home?.cat_title || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, cat_title: e.target.value } } })} placeholder="Khám Phá Danh Mục" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                        </div>
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1">Số sản phẩm hiển thị / mỗi danh mục (1–20)</label>
-                          <input type="number" min={1} max={20} value={siteSettings.pages_config?.home?.products_per_cat || 4} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, products_per_cat: Math.max(1, Math.min(20, Number(e.target.value) || 4)) } } })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block font-bold text-slate-300 mb-1">Mô tả ngắn mục Danh mục</label>
-                        <input type="text" value={siteSettings.pages_config?.home?.cat_subtitle || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, cat_subtitle: e.target.value } } })} placeholder="Đầy đủ các dòng thức ăn hạt, pate thơm ngon, cát vệ sinh và phụ kiện cho mèo" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                      </div>
-                      <div className="pt-2 border-t border-[#27272a] space-y-2">
-                        <label className="block font-bold text-slate-300">Chọn danh mục hiển thị trên Trang chủ:</label>
-                        <div className="flex flex-wrap gap-4">
-                          {[
-                            { slug: 'thuc-an-hat', label: 'Thức ăn hạt' },
-                            { slug: 'pate-cho-meo', label: 'Pate cho mèo' },
-                            { slug: 'cat-ve-sinh', label: 'Cát vệ sinh' },
-                            { slug: 'phu-kien', label: 'Phụ kiện & Đồ chơi' },
-                          ].map((c) => {
-                            const visible = siteSettings.pages_config?.home?.visible_cats || ['thuc-an-hat', 'pate-cho-meo', 'cat-ve-sinh', 'phu-kien'];
-                            const checked = visible.includes(c.slug);
-                            return (
-                              <label key={c.slug} className="flex items-center gap-2 text-slate-200 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(e) => {
-                                    const next = e.target.checked
-                                      ? [...visible, c.slug]
-                                      : visible.filter((x) => x !== c.slug);
-                                    setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, visible_cats: next } } });
-                                  }}
-                                />
-                                <span>{c.label}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                      <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer pt-1">
-                        <input type="checkbox" checked={Boolean(siteSettings.pages_config?.home?.hide_empty_cats)} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, hide_empty_cats: e.target.checked } } })} />
-                        <span>Ẩn danh mục chưa có sản phẩm</span>
-                      </label>
-                    </div>
-                  </form>
-                )}
-
-                {activeTab === 'page_home_news' && (
-                  <form onSubmit={handleSaveSiteSettings} className="space-y-5 max-w-4xl mx-auto">
-                    <div className="flex items-center justify-between bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
-                      <div>
-                        <h3 className="font-bold text-slate-100 text-sm">📰 Trang Chủ: Tin Tức &amp; Quảng Cáo</h3>
-                        <p className="text-xs text-slate-400">Chỉnh số bài viết hiển thị và nội dung Banner quảng cáo cuối mục Tin tức.</p>
-                      </div>
-                      <button type="submit" disabled={siteSaving} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shrink-0">
-                        {siteSaving ? '⏳ Đang lưu...' : '💾 Lưu Cấu Hình'}
-                      </button>
-                    </div>
-                    <div className="bg-[#18181b] p-5 rounded-xl border border-[#27272a] space-y-4 text-xs">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1">Tiêu đề mục Cẩm nang</label>
-                          <input type="text" value={siteSettings.pages_config?.home?.blog_title || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, blog_title: e.target.value } } })} placeholder="Kiến Thức & Kinh Nghiệm Nuôi Mèo" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                        </div>
-                        <div>
-                          <label className="block font-bold text-slate-300 mb-1">Số bài viết hiển thị trên Trang chủ (1–12)</label>
-                          <input type="number" min={1} max={12} value={siteSettings.pages_config?.home?.blog_count || 4} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, blog_count: Math.max(1, Math.min(12, Number(e.target.value) || 4)) } } })} className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                        </div>
-                      </div>
-                      <div className="pt-3 border-t border-[#27272a] space-y-3">
-                        <label className="flex items-center gap-2 font-bold text-indigo-400 cursor-pointer">
-                          <input type="checkbox" checked={siteSettings.pages_config?.home?.show_promo_banner !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, show_promo_banner: e.target.checked } } })} />
-                          <span>Hiện Banner Quảng Cáo cuối mục Tin Tức</span>
-                        </label>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          <input type="text" value={siteSettings.pages_config?.home?.promo_title || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, promo_title: e.target.value } } })} placeholder="Tiêu đề Banner (VD: Săn Deal Hạt, Pate & Phụ Kiện...)" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                          <input type="text" value={siteSettings.pages_config?.home?.promo_btn_text || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, home: { ...siteSettings.pages_config?.home, promo_btn_text: e.target.value } } })} placeholder="Chữ nút bấm (VD: Khám phá ưu đãi →)" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                )}
-
-                {activeTab === 'page_products_list' && (
-                  <form onSubmit={handleSaveSiteSettings} className="space-y-5 max-w-4xl mx-auto">
-                    <div className="flex items-center justify-between bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
-                      <div>
-                        <h3 className="font-bold text-slate-100 text-sm">🛒 Trang Tất Cả Sản Phẩm (/products)</h3>
-                        <p className="text-xs text-slate-400">Chỉnh tiêu đề, mô tả đầu trang và bộ lọc danh mục của trang /products.</p>
-                      </div>
-                      <button type="submit" disabled={siteSaving} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shrink-0">
-                        {siteSaving ? '⏳ Đang lưu...' : '💾 Lưu Trang Sản Phẩm'}
-                      </button>
-                    </div>
-                    <div className="bg-[#18181b] p-5 rounded-xl border border-[#27272a] space-y-4 text-xs">
-                      <div>
-                        <label className="block font-bold text-slate-300 mb-1">Tiêu đề trang /products</label>
-                        <input type="text" value={siteSettings.pages_config?.products_list?.title || ''} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, products_list: { ...siteSettings.pages_config?.products_list, title: e.target.value } } })} placeholder="Tất Cả Sản Phẩm Chó Mèo" className="w-full bg-[#121214] border border-[#27272a] px-3 py-2 rounded-lg text-slate-100" />
-                      </div>
-                      <label className="flex items-center gap-2 font-semibold text-slate-200 cursor-pointer">
-                        <input type="checkbox" checked={siteSettings.pages_config?.products_list?.show_filters !== false} onChange={(e) => setSiteSettings({ ...siteSettings, pages_config: { ...siteSettings.pages_config, products_list: { ...siteSettings.pages_config?.products_list, show_filters: e.target.checked } } })} />
-                        <span>Hiện thanh lọc Danh mục &amp; Sắp xếp</span>
-                      </label>
-                    </div>
-                  </form>
-                )}
-
-                {activeTab === 'page_product_detail' && (
                   <form onSubmit={handleSaveSiteSettings} className="space-y-5 max-w-4xl mx-auto">
                     <div className="flex items-center justify-between bg-[#18181b] p-4 rounded-xl border border-[#27272a]">
                       <div>
