@@ -3075,6 +3075,17 @@
                       <span>➕</span> Viết Bài Mới
                     </button>
                   )}
+                  {activeTab === 'posts' && (
+                    <a
+                      href="https://meocung-payload.vercel.app/admin"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-200 bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-700/60 rounded-lg shadow-sm transition-colors whitespace-nowrap shrink-0"
+                      title="Mở trực tiếp trang quản trị PayloadCMS"
+                    >
+                      <span>🔗</span> Mở PayloadCMS ↗
+                    </a>
+                  )}
 
                   {activeTab === 'categories' && (
                     <button
