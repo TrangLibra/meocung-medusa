@@ -2836,50 +2836,18 @@
                     </div>
                     <div className="space-y-0.5">
                       {canViewTab('posts') && (
-                      <button
-                        onClick={() => safeSetActiveTab('posts')}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
-                          activeTab === 'posts'
-                            ? 'bg-indigo-950/70 text-indigo-300 font-bold border border-indigo-700/50'
-                            : 'text-slate-400 hover:bg-[#202024] hover:text-slate-200'
-                        }`}
+                      <a
+                        href="https://meocung-payload.vercel.app/admin"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-indigo-300 bg-indigo-950/50 hover:bg-indigo-900/60 border border-indigo-700/40 font-bold transition-colors"
                       >
                         <span className="flex items-center gap-2.5">
-                          <span>📰</span>
-                          <span>Cẩm Nang Nuôi Mèo</span>
+                          <span>🔗</span>
+                          <span>Mở PayloadCMS Admin</span>
                         </span>
-                        <span className="text-[10px] bg-indigo-900/60 text-indigo-300 font-bold px-1.5 py-0.2 rounded-full">
-                          {posts.length || '101+'}
-                        </span>
-                      </button>
-                      )}
-
-                      {canViewTab('banners') && (
-                      <button
-                        onClick={() => safeSetActiveTab('banners')}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-                          activeTab === 'banners'
-                            ? 'bg-indigo-950/70 text-indigo-300 font-bold border border-indigo-700/50'
-                            : 'text-slate-400 hover:bg-[#202024] hover:text-slate-200'
-                        }`}
-                      >
-                        <span>🖼️</span>
-                        <span>Banner Quảng Cáo & Slider</span>
-                      </button>
-                      )}
-
-                      {canViewTab('coupons') && (
-                      <button
-                        onClick={() => safeSetActiveTab('coupons')}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
-                          activeTab === 'coupons'
-                            ? 'bg-indigo-950/70 text-indigo-300 font-bold border border-indigo-700/50'
-                            : 'text-slate-400 hover:bg-[#202024] hover:text-slate-200'
-                        }`}
-                      >
-                        <span>🏷️</span>
-                        <span>Mã Giảm Giá & Voucher</span>
-                      </button>
+                        <span className="text-[11px]">↗</span>
+                      </a>
                       )}
 
                       {/* Mục lớn ở ngoài, nhấp vào để xổ ra từng trang nhỏ lẻ bên trong */}
