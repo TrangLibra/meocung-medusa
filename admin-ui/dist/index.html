@@ -898,6 +898,16 @@
         };
 
         useEffect(() => {
+          const onPreviewMsg = (e) => {
+            if (e.data && e.data.type === 'MEOCUNG_SELECT_SECTION' && e.data.tab) {
+              safeSetActiveTab(e.data.tab);
+            }
+          };
+          window.addEventListener('message', onPreviewMsg);
+          return () => window.removeEventListener('message', onPreviewMsg);
+        }, [adminUser]);
+
+        useEffect(() => {
           if (adminUser && !canViewTab(activeTab)) {
             const firstAllowed = ['products', 'inventory', 'orders', 'customers', 'posts', 'page_home', 'overview', 'profile'].find((t) => canViewTab(t));
             if (firstAllowed && firstAllowed !== activeTab) setActiveTab(firstAllowed);
