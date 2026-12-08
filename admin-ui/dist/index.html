@@ -4147,6 +4147,29 @@
                                     >
                                       Xem SP
                                     </a>
+                                    {['draft', 'pending', 'proposed'].includes(p.status) && (
+                                      <button
+                                        onClick={async () => {
+                                          for (const url of getCmsApiCandidates('/api/admin/products')) {
+                                            try {
+                                              const res = await fetch(url, {
+                                                method: 'PUT',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ id: p.id, status: 'published' }),
+                                              });
+                                              if (res.ok) {
+                                                setProducts((prev) => prev.map((item) => item.id === p.id ? { ...item, status: 'published' } : item));
+                                                return;
+                                              }
+                                            } catch (_) {}
+                                          }
+                                        }}
+                                        className="px-2.5 py-1 font-bold text-emerald-300 hover:text-emerald-200 bg-emerald-950/70 border border-emerald-700/50 rounded"
+                                        title="Duyệt cho phép sản phẩm hiển thị trên sàn"
+                                      >
+                                        ✅ Duyệt
+                                      </button>
+                                    )}
                                     <button
                                       onClick={() => handleDeleteProduct(p.id)}
                                       className="px-2.5 py-1 font-bold text-rose-400 hover:text-rose-300 bg-rose-950/60 border border-rose-800/40 rounded"
