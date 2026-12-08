@@ -2852,6 +2852,7 @@
                     </div>
                     <div className="space-y-0.5">
                       {!isSellerAccount && canViewTab('posts') && (
+                      <>
                       <a
                         href="https://meocung-payload.vercel.app/admin"
                         target="_blank"
@@ -2864,6 +2865,19 @@
                         </span>
                         <span className="text-[11px]">↗</span>
                       </a>
+                      <a
+                        href="https://meocung-ecommerce-seven.vercel.app/admin/doi-tra"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-amber-300 bg-amber-950/40 hover:bg-amber-900/50 border border-amber-700/40 font-bold transition-colors mt-1"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span>↩️</span>
+                          <span>Duyệt Đổi Trả / Hoàn Tiền</span>
+                        </span>
+                        <span className="text-[11px]">↗</span>
+                      </a>
+                      </>
                       )}
                       {isSellerAccount && canViewTab('posts') && (
                       <button
