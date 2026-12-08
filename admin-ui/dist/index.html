@@ -891,7 +891,7 @@
 
         const _roleStr = String((adminUser && (adminUser.role || adminUser.role_slug || adminUser.roleName)) || '').toLowerCase();
         const isSellerAccount = Boolean(adminUser && (_roleStr.includes('seller') || adminUser.vendor_id || String(adminUser.email || '').toLowerCase().startsWith('partner')));
-        const SELLER_ALLOWED_TABS = ['dashboard', 'overview', 'products', 'categories', 'collections', 'price_lists', 'reviews', 'flash_sales', 'inventory', 'orders', 'shipping_zones', 'account', 'profile'];
+        const SELLER_ALLOWED_TABS = ['dashboard', 'overview', 'products', 'categories', 'collections', 'price_lists', 'reviews', 'flash_sales', 'inventory', 'orders', 'shipping_zones', 'posts', 'account', 'profile'];
         const canViewTab = (tab) => {
           if (isSellerAccount) return SELLER_ALLOWED_TABS.includes(tab);
           return canPerm(TAB_PERMISSION_MAP[tab] || 'settings', 'view');
@@ -2315,13 +2315,14 @@
 
         const handleSavePost = async (e) => {
           e.preventDefault();
-          if (editingPost && !canPerm('posts', 'edit')) return alert('Bạn không có quyền sửa bài viết!');
-          if (!editingPost && !canPerm('posts', 'create')) return alert('Bạn không có quyền thêm bài viết!');
+          if (editingPost && !isSellerAccount && !canPerm('posts', 'edit')) return alert('Bạn không có quyền sửa bài viết!');
+          if (!editingPost && !isSellerAccount && !canPerm('posts', 'create')) return alert('Bạn không có quyền thêm bài viết!');
           if (!postForm.title.trim()) return alert('Vui lòng nhập tiêu đề bài viết!');
 
           const isEdit = Boolean(editingPost);
           const method = isEdit ? 'PUT' : 'POST';
-          const payload = isEdit ? { id: editingPost.id, ...postForm } : postForm;
+          const safePostForm = isSellerAccount ? { ...postForm, status: 'draft' } : postForm;
+          const payload = isEdit ? { id: editingPost.id, ...safePostForm } : safePostForm;
 
           let savedDoc = null;
           for (const url of getCmsApiCandidates('/api/posts')) {
@@ -2849,7 +2850,7 @@
                       <span className="text-[9px] bg-indigo-950 text-indigo-300 font-mono px-1 rounded">CONTENT</span>
                     </div>
                     <div className="space-y-0.5">
-                      {canViewTab('posts') && (
+                      {!isSellerAccount && canViewTab('posts') && (
                       <a
                         href="https://meocung-payload.vercel.app/admin"
                         target="_blank"
@@ -2862,6 +2863,22 @@
                         </span>
                         <span className="text-[11px]">↗</span>
                       </a>
+                      )}
+                      {isSellerAccount && canViewTab('posts') && (
+                      <button
+                        onClick={() => safeSetActiveTab('posts')}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
+                          activeTab === 'posts'
+                            ? 'bg-indigo-950/70 text-indigo-300 font-bold border border-indigo-700/50'
+                            : 'text-slate-400 hover:bg-[#202024] hover:text-slate-200'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span>📰</span>
+                          <span>Bài Viết Quảng Bá SP</span>
+                        </span>
+                        <span className="text-[9px] bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded">Chờ duyệt</span>
+                      </button>
                       )}
 
                       {/* Mục lớn ở ngoài, nhấp vào để xổ ra từng trang nhỏ lẻ bên trong */}
