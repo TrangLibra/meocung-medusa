@@ -887,7 +887,12 @@
           return Boolean(adminUser.permissions?.[mod]?.[action]);
         };
 
-        const canViewTab = (tab) => canPerm(TAB_PERMISSION_MAP[tab] || 'settings', 'view');
+        const isSellerAccount = Boolean(adminUser && (adminUser.role === 'seller' || adminUser.vendor_id));
+        const SELLER_ALLOWED_TABS = ['dashboard', 'products', 'orders', 'reviews', 'account'];
+        const canViewTab = (tab) => {
+          if (isSellerAccount) return SELLER_ALLOWED_TABS.includes(tab);
+          return canPerm(TAB_PERMISSION_MAP[tab] || 'settings', 'view');
+        };
 
         const safeSetActiveTab = (tab) => {
           if (!canViewTab(tab)) {
