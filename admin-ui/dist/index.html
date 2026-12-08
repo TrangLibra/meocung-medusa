@@ -740,8 +740,10 @@
           }
         }, [adminUser]);
 
-        const isVendorAdmin = adminUser?.role === 'vendor_admin' && Boolean(adminUser?.vendor?.id);
-        const currentVendorId = isVendorAdmin ? adminUser.vendor.id : null;
+        const _pMatchTop = String(adminUser?.email || '').toLowerCase().match(/^partner(\d+)@/);
+        const _derivedVendorId = adminUser?.vendor?.id || adminUser?.vendor_id || (_pMatchTop ? `vendor_bulk_${_pMatchTop[1]}` : null);
+        const isVendorAdmin = Boolean(adminUser && (adminUser.role === 'vendor_admin' || adminUser.role === 'seller' || _pMatchTop) && _derivedVendorId);
+        const currentVendorId = isVendorAdmin ? _derivedVendorId : null;
         const [vendorsList, setVendorsList] = useState([]);
         const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
         const [vendorForm, setVendorForm] = useState({ name: '', owner_email: '', password: '', phone: '', address: '', commission_rate: 5, description: '' });
@@ -889,7 +891,7 @@
 
         const _roleStr = String((adminUser && (adminUser.role || adminUser.role_slug || adminUser.roleName)) || '').toLowerCase();
         const isSellerAccount = Boolean(adminUser && (_roleStr.includes('seller') || adminUser.vendor_id || String(adminUser.email || '').toLowerCase().startsWith('partner')));
-        const SELLER_ALLOWED_TABS = ['dashboard', 'overview', 'products', 'orders', 'reviews', 'account', 'profile'];
+        const SELLER_ALLOWED_TABS = ['dashboard', 'overview', 'products', 'categories', 'collections', 'price_lists', 'reviews', 'flash_sales', 'inventory', 'orders', 'shipping_zones', 'account', 'profile'];
         const canViewTab = (tab) => {
           if (isSellerAccount) return SELLER_ALLOWED_TABS.includes(tab);
           return canPerm(TAB_PERMISSION_MAP[tab] || 'settings', 'view');
