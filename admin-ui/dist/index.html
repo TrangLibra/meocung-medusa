@@ -2385,15 +2385,21 @@
           }
         };
 
+        const _partnerMatch = String(adminUser?.email || '').toLowerCase().match(/^partner(\d+)@/);
+        const effectiveVendorId = currentVendorId || (isSellerAccount && _partnerMatch ? `vendor_bulk_${_partnerMatch[1]}` : '');
         const filteredProducts = products.filter(p => {
           const q = searchQuery.toLowerCase();
           const matchSearch = (p.name || '').toLowerCase().includes(q) || (p.vendor || '').toLowerCase().includes(q);
           if (!matchSearch) return false;
-          if (!currentVendorId) {
+          if (!effectiveVendorId && !isSellerAccount) {
             // Pure Marketplace: Admin xem toàn bộ sản phẩm của các Seller trên sàn
             return Boolean(p.vendor_id && p.vendor_id !== 'vendor_meocung_official');
           }
-          return p.vendor_id === currentVendorId || (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase());
+          return (
+            (effectiveVendorId && p.vendor_id === effectiveVendorId) ||
+            (adminUser?.vendor?.name && String(p.vendor || '').toLowerCase() === adminUser.vendor.name.toLowerCase()) ||
+            (adminUser?.name && String(p.vendor || '').toLowerCase() === adminUser.name.toLowerCase())
+          );
         }).sort((a, b) => {
           const score = (s) => (s === 'proposed' || s === 'draft' || s === 'pending' ? 0 : s === 'rejected' ? 2 : 1);
           return score(a.status) - score(b.status);
