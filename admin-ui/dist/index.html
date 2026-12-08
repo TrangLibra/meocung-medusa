@@ -2865,30 +2865,34 @@
                         </span>
                         <span className="text-[11px]">↗</span>
                       </a>
-                      <a
-                        href="https://meocung-ecommerce-seven.vercel.app/admin/doi-tra"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-amber-300 bg-amber-950/40 hover:bg-amber-900/50 border border-amber-700/40 font-bold transition-colors mt-1"
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('returns_admin')}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors mt-1 ${
+                          activeTab === 'returns_admin'
+                            ? 'bg-amber-900/60 text-amber-200 font-bold border border-amber-500/50'
+                            : 'text-amber-300 bg-amber-950/40 hover:bg-amber-900/50 border border-amber-700/40 font-bold'
+                        }`}
                       >
                         <span className="flex items-center gap-2.5">
                           <span>↩️</span>
                           <span>Duyệt Đổi Trả / Hoàn Tiền</span>
                         </span>
-                        <span className="text-[11px]">↗</span>
-                      </a>
-                      <a
-                        href="https://meocung-ecommerce-seven.vercel.app/admin/email"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sky-300 bg-sky-950/40 hover:bg-sky-900/50 border border-sky-700/40 font-bold transition-colors mt-1"
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('email_admin')}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors mt-1 ${
+                          activeTab === 'email_admin'
+                            ? 'bg-sky-900/60 text-sky-200 font-bold border border-sky-500/50'
+                            : 'text-sky-300 bg-sky-950/40 hover:bg-sky-900/50 border border-sky-700/40 font-bold'
+                        }`}
                       >
                         <span className="flex items-center gap-2.5">
                           <span>📧</span>
                           <span>Quản Lý Email &amp; OTP</span>
                         </span>
-                        <span className="text-[11px]">↗</span>
-                      </a>
+                      </button>
                       </>
                       )}
                       {isSellerAccount && canViewTab('posts') && (
@@ -3074,6 +3078,8 @@
                     {activeTab === 'shipping_zones' && 'Medusa Shipping: Khu Vực Giao Hàng & Biểu Phí'}
                     {activeTab === 'flash_sales' && 'Medusa Sales: Chiến Dịch Flash Sale Tự Động'}
                     {activeTab === 'audit_logs' && 'Hệ Thống: Nhật Ký Hoạt Động Quản Trị Viên'}
+                    {activeTab === 'returns_admin' && 'Duyệt Yêu Cầu Đổi Trả / Hoàn Tiền'}
+                    {activeTab === 'email_admin' && 'Quản Lý Email & Mã Xác Thực OTP'}
                     {activeTab === 'customers' && 'Khách Hàng Thành Viên (Xác Thực Gmail OTP)'}
                     {activeTab === 'posts' && 'PayloadCMS: Quản Trị Cẩm Nang Nuôi Mèo (Xem & Chỉnh Sửa Trực Tiếp)'}
                     {activeTab === 'banners' && 'PayloadCMS: Quản Lý Banner Trang Chủ & Khuyến Mãi'}
@@ -3263,6 +3269,26 @@
                     </div>
                   ) : (
                   <>
+
+                {activeTab === 'returns_admin' && (
+                  <div className="rounded-2xl overflow-hidden border border-[#27272a] bg-white" style={{ height: 'calc(100vh - 140px)' }}>
+                    <iframe
+                      src="https://meocung-ecommerce-seven.vercel.app/admin/doi-tra"
+                      title="Duyệt Đổi Trả / Hoàn Tiền"
+                      className="w-full h-full border-0"
+                    />
+                  </div>
+                )}
+
+                {activeTab === 'email_admin' && (
+                  <div className="rounded-2xl overflow-hidden border border-[#27272a] bg-white" style={{ height: 'calc(100vh - 140px)' }}>
+                    <iframe
+                      src="https://meocung-ecommerce-seven.vercel.app/admin/email"
+                      title="Quản Lý Email & OTP"
+                      className="w-full h-full border-0"
+                    />
+                  </div>
+                )}
 
                 {/* 0. TAB TỔNG QUAN DOANH THU & DỮ LIỆU THẬT */}
                 {activeTab === 'audit_logs' && (() => {
