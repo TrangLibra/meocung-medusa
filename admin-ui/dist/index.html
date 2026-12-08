@@ -102,7 +102,7 @@
       const INITIAL_POSTS = window.INITIAL_POSTS || [];
       const _isAtoanHost = typeof window !== 'undefined' && window.location.hostname.includes('atoan');
       const STOREFRONT_URL = _isAtoanHost
-        ? "https://meocung-ecommerce-atoan.vercel.app"
+        ? "https://meocung-ecommerce-seven.vercel.app"
         : "https://meocung-ecommerce-seven.vercel.app";
       const PAYLOAD_API_URL = `${STOREFRONT_URL}/api/admin`;
 
@@ -387,8 +387,8 @@
           const qs = params.toString() ? `?${params.toString()}` : '';
 
           const candidates = window.location.hostname === 'localhost'
-            ? ['http://localhost:3000/api/admin/customers', 'https://meocung-ecommerce-atoan.vercel.app/api/admin/customers', `${STOREFRONT_URL}/api/admin/customers`]
-            : ['https://meocung-ecommerce-atoan.vercel.app/api/admin/customers', `${STOREFRONT_URL}/api/admin/customers`];
+            ? ['http://localhost:3000/api/admin/customers', 'https://meocung-ecommerce-seven.vercel.app/api/admin/customers', `${STOREFRONT_URL}/api/admin/customers`]
+            : ['https://meocung-ecommerce-seven.vercel.app/api/admin/customers', `${STOREFRONT_URL}/api/admin/customers`];
 
           for (const base of candidates) {
             try {
@@ -1059,8 +1059,8 @@
           const qs = params.toString() ? `?${params.toString()}` : '';
 
           const candidates = window.location.hostname === 'localhost'
-            ? ['http://localhost:3000/api/admin/orders', 'https://meocung-ecommerce-atoan.vercel.app/api/admin/orders', `${STOREFRONT_URL}/api/admin/orders`]
-            : ['https://meocung-ecommerce-atoan.vercel.app/api/admin/orders', `${STOREFRONT_URL}/api/admin/orders`];
+            ? ['http://localhost:3000/api/admin/orders', 'https://meocung-ecommerce-seven.vercel.app/api/admin/orders', `${STOREFRONT_URL}/api/admin/orders`]
+            : ['https://meocung-ecommerce-seven.vercel.app/api/admin/orders', `${STOREFRONT_URL}/api/admin/orders`];
 
           for (const base of candidates) {
             try {
@@ -1160,7 +1160,7 @@
         const [voucherApiBase, setVoucherApiBase] = useState(
           window.location.hostname === 'localhost'
             ? 'http://localhost:3000/api/admin/vouchers'
-            : 'https://meocung-ecommerce-atoan.vercel.app/api/admin/vouchers'
+            : 'https://meocung-ecommerce-seven.vercel.app/api/admin/vouchers'
         );
 
         const fetchVouchers = async (overrideSearch, overrideType) => {
@@ -1174,8 +1174,8 @@
           const qs = params.toString() ? `?${params.toString()}` : '';
 
           const candidates = window.location.hostname === 'localhost'
-            ? ['http://localhost:3000/api/admin/vouchers', 'https://meocung-ecommerce-atoan.vercel.app/api/admin/vouchers', `${STOREFRONT_URL}/api/admin/vouchers`]
-            : ['https://meocung-ecommerce-atoan.vercel.app/api/admin/vouchers', `${STOREFRONT_URL}/api/admin/vouchers`];
+            ? ['http://localhost:3000/api/admin/vouchers', 'https://meocung-ecommerce-seven.vercel.app/api/admin/vouchers', `${STOREFRONT_URL}/api/admin/vouchers`]
+            : ['https://meocung-ecommerce-seven.vercel.app/api/admin/vouchers', `${STOREFRONT_URL}/api/admin/vouchers`];
 
           for (const base of candidates) {
             try {
@@ -3614,7 +3614,7 @@
                                     try {
                                       const apiBase = window.location.hostname === 'localhost'
                                         ? 'http://localhost:3000'
-                                        : 'https://meocung-ecommerce-atoan.vercel.app';
+                                        : 'https://meocung-ecommerce-seven.vercel.app';
                                       const res = await fetch(`${apiBase}/api/reviews`, {
                                         method: 'PATCH',
                                         headers: { 'Content-Type': 'application/json' },
@@ -7935,8 +7935,8 @@
           setLoading(true);
 
           const endpoints = window.location.hostname === 'localhost'
-            ? ['http://localhost:3000/api/admin/ai-assistant', 'https://meocung-ecommerce-atoan.vercel.app/api/admin/ai-assistant']
-            : ['https://meocung-ecommerce-atoan.vercel.app/api/admin/ai-assistant'];
+            ? ['http://localhost:3000/api/admin/ai-assistant', 'https://meocung-ecommerce-seven.vercel.app/api/admin/ai-assistant']
+            : ['https://meocung-ecommerce-seven.vercel.app/api/admin/ai-assistant'];
 
           for (const url of endpoints) {
             try {
