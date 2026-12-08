@@ -885,7 +885,7 @@
 
         const _roleStr = String((adminUser && (adminUser.role || adminUser.role_slug || adminUser.roleName)) || '').toLowerCase();
         const isSellerAccount = Boolean(adminUser && (_roleStr.includes('seller') || adminUser.vendor_id || String(adminUser.email || '').toLowerCase().startsWith('partner')));
-        const SELLER_ALLOWED_TABS = ['dashboard', 'products', 'orders', 'reviews', 'account'];
+        const SELLER_ALLOWED_TABS = ['dashboard', 'overview', 'products', 'orders', 'reviews', 'account', 'profile'];
         const canViewTab = (tab) => {
           if (isSellerAccount) return SELLER_ALLOWED_TABS.includes(tab);
           return canPerm(TAB_PERMISSION_MAP[tab] || 'settings', 'view');
